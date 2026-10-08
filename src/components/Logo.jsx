@@ -1,0 +1,7 @@
+import {useId} from 'react'
+import { Link } from 'react-router-dom'
+export function Logo({link=true}){
+  const id=useId(),gradientId=`${id}-gradient`,shadowId=`${id}-shadow`
+  const mark=<><svg className="logo-symbol" viewBox="0 0 64 64" role="img" aria-label="Q-Zal AI logo"><defs><linearGradient id={gradientId} x1="8" y1="5" x2="55" y2="59" gradientUnits="userSpaceOnUse"><stop stopColor="#644A40"/><stop offset=".52" stopColor="#805A47"/><stop offset="1" stopColor="#AB7858"/></linearGradient><filter id={shadowId}><feDropShadow dx="0" dy="5" stdDeviation="4" floodColor="#644A40" floodOpacity=".28"/></filter></defs><path filter={`url(#${shadowId})`} fill={`url(#${gradientId})`} d="M32 4C16.5 4 6 14.6 6 30.6c0 15.9 10.3 26 25.7 26 4 0 7.8-.7 11-2.1l8.1 5.5 2.5-9.5-5-3.7c5.6-4.5 9-10.8 9-18.2C57.3 14 47 4 32 4Z"/><path d="M21.5 27.4c0-6.7 4.5-11.2 10.8-11.2 6.4 0 10.8 4.5 10.8 11.2s-4.4 11.3-10.8 11.3c-6.3 0-10.8-4.6-10.8-11.3Z" fill="none" stroke="#FFF1DF" strokeWidth="5"/><path d="m37.8 36.3 8.7 6.4" stroke="#FFF1DF" strokeWidth="5" strokeLinecap="round"/><path d="M19 47h18" stroke="#FFF1DF" strokeWidth="4" strokeLinecap="round" opacity=".9"/></svg><span className="logo-word">Q-Zal <span className="gradient-text">AI</span></span></>
+  return link?<Link className="brand" to="/" aria-label="Q-Zal AI home">{mark}</Link>:<div className="brand" style={{justifyContent:'center'}}>{mark}</div>
+}

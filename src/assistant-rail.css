@@ -1,0 +1,163 @@
+/* Assistant: quiet vertical controls and a spacious, always-inline study pane. */
+.study-workspace .study-layout {display:grid;grid-template-columns:184px minmax(0,1fr);gap:24px;align-items:start;}
+.study-workspace .assistant-controls {display:flex;flex-direction:column;gap:18px;border:0;border-right:1px solid var(--border);padding:8px 18px 16px 0;margin:0;position:sticky;top:12px;}
+.assistant-control-rail {display:none;}
+.study-workspace .assistant-controls>.study-field {display:flex;flex-direction:column;gap:8px;margin:0;position:relative;}
+.study-workspace .assistant-controls>.study-field>span {font-size:11px;gap:8px;transition:color 180ms ease;}
+.assistant-controls>.study-field>span svg {width:16px;height:16px;color:var(--muted);transition:transform 220ms cubic-bezier(.2,.8,.2,1),color 180ms ease;}
+.assistant-controls>.study-field:is(:hover,:focus-within)>span {color:var(--primary);}
+.assistant-controls>.study-field:is(:hover,:focus-within)>span svg {color:var(--primary);transform:translateY(-2px) rotate(-6deg);}
+.unified-shell .assistant-controls .study-field select {width:100%;min-width:0;min-height:40px;padding:8px 26px 8px 10px;font-size:11px;border-radius:9px;background:var(--surface);transition:border-color 180ms ease,background 180ms ease;}
+.unified-shell .assistant-controls .study-field select:is(:hover,:focus-visible) {background:var(--surface-2);border-color:color-mix(in srgb,var(--primary) 45%,var(--border));}
+.study-workspace .assistant-controls>.study-provider {display:flex;align-items:flex-start;gap:7px;padding-top:12px;border-top:1px solid var(--border);margin:0;order:4;}
+.assistant-controls .study-provider i {margin-top:5px;}
+.assistant-controls .study-provider>div {display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;}
+.assistant-controls .study-provider b {font-size:10px;white-space:normal;}
+.assistant-controls .study-provider span:not(.control-link-label) {display:block;white-space:normal;overflow-wrap:anywhere;font-size:10px;line-height:1.6;}
+.study-workspace .assistant-controls>.assistant-source-link {align-self:stretch;justify-content:flex-start;font-size:11px;min-height:36px;padding:7px 9px;margin-top:-8px;}
+.study-workspace .study-main>.study-tabs {margin:0 0 16px;gap:8px;}
+.study-workspace .study-tabs button {position:relative;overflow:hidden;gap:8px;padding:10px 13px;font-size:13px;transition:color 180ms ease,background 180ms ease;border-bottom:0;}
+.study-workspace .study-tabs button::after {content:"";position:absolute;bottom:0;left:12px;right:12px;height:2px;background:var(--primary);transform:scaleX(0);transform-origin:center;transition:transform 220ms cubic-bezier(.2,.8,.2,1);}
+.study-workspace .study-tabs button:is(:hover,:focus-visible,[aria-selected=true])::after {transform:scaleX(1);}
+.study-workspace .study-tabs button:hover {background:color-mix(in srgb,var(--primary) 5%,transparent);color:var(--primary);}
+.study-workspace .study-tabs button svg {transition:transform 200ms cubic-bezier(.2,.8,.2,1);}
+.study-workspace .study-tabs button:hover svg {transform:translateY(-2px);}
+.study-workspace .study-chat,.study-workspace .study-chat.is-empty {height:var(--chat-fit-height,calc(100dvh - 250px));min-height:0;gap:12px;}
+.study-workspace .study-chat .study-composer,.study-workspace .study-chat.is-empty .study-composer {order:0;}
+.study-workspace .study-chat-toolbar {justify-content:flex-end;order:0;min-height:30px;}
+.study-workspace .study-chat .chat-scroll-area {order:0;min-height:0;flex:1 1 0;}
+.study-workspace .study-chat.is-empty .study-messages>.floating-scroll-content {min-height:100%;display:flex;flex-direction:column;justify-content:center;}
+.study-workspace .study-chat .chat-welcome {padding:24px 6px 36px;max-width:760px;animation:chat-welcome-in 380ms cubic-bezier(.2,.8,.2,1) both;}
+.study-workspace .chat-welcome>svg {width:28px;height:28px;color:var(--primary);}
+.study-workspace .chat-welcome h3 {font-size:21px;line-height:1.45;margin:18px 0 8px;}
+.study-workspace .chat-welcome p {font-size:13px;line-height:1.8;}
+.study-workspace .chat-welcome>div {display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;}
+.study-workspace .chat-welcome button {font-size:11px;line-height:1.6;padding:10px 12px;position:relative;overflow:hidden;transition:transform 180ms ease,background 180ms ease;}
+.study-workspace .chat-welcome button:hover:not(:disabled) {transform:translateY(-2px);background:color-mix(in srgb,var(--primary) 14%,var(--surface-2));}
+.study-workspace .chat-welcome button:focus-visible {outline:2px solid var(--primary);outline-offset:3px;}
+@keyframes chat-welcome-in {from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(min-width:601px) and (max-width:1050px){.study-workspace .study-layout{grid-template-columns:154px minmax(0,1fr);gap:18px}.study-workspace .assistant-controls{padding-right:12px}.study-workspace .study-tabs{gap:0}.study-workspace .study-tabs button{padding:10px 9px;font-size:12px}.study-workspace .chat-welcome h3{font-size:19px}}
+/* On phones the same vertical controls become a narrow rail, with one selector
+   surfaced at a time. The chat keeps the screen width instead of being crushed. */
+@media(max-width:600px){
+ .study-workspace .study-layout{grid-template-columns:44px minmax(0,1fr);gap:12px;}
+ .study-workspace .assistant-controls{gap:12px;padding:4px 0 12px;border:0;position:sticky;top:8px;z-index:4;}
+ .assistant-control-rail{display:flex;flex-direction:column;gap:12px;}
+ .assistant-control-rail button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:44px;min-height:54px;padding:7px 2px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:9px;cursor:pointer;transition:background 180ms ease,color 180ms ease;}
+ .assistant-control-rail button svg{width:18px;height:18px;transition:transform 180ms ease;}
+ .assistant-control-rail button:is(:hover,:focus-visible,[aria-expanded=true]){color:var(--primary);background:var(--surface-2);}
+ .assistant-control-rail button:hover svg{transform:translateY(-2px);}
+ .assistant-control-rail button:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+ .study-workspace .assistant-controls>.study-field{display:none;}
+ .study-workspace .assistant-controls>.study-field.control-open{display:flex;position:absolute;z-index:5;left:54px;top:0;width:min(242px,calc(100vw - 92px));padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-sm);animation:chat-welcome-in 180ms ease both;}
+ .study-workspace .assistant-controls>.control-model.control-open{top:66px}.study-workspace .assistant-controls>.control-style.control-open{top:132px}
+ .unified-shell .assistant-controls .study-field select{font-size:12px;}
+ .study-workspace .assistant-controls>.assistant-source-link{display:flex;flex-direction:column;gap:6px;margin:0;padding:7px 2px;min-height:50px;width:44px;align-items:center;justify-content:center;font-size:9px;}
+ .study-workspace .assistant-controls>.study-provider{border:0;padding:0;display:block;}
+ .assistant-controls .study-provider i,.assistant-controls .study-provider b,.assistant-controls .study-provider span:not(.control-link-label){display:none;}
+ .assistant-controls .study-provider>div{align-items:center;}
+ .assistant-controls .study-provider .flow-link{display:flex;flex-direction:column;gap:6px;padding:7px 2px;min-height:50px;width:44px;font-size:9px;}
+ .study-workspace .study-main>.study-tabs{gap:0;justify-content:space-between;margin-bottom:14px;}
+ .study-workspace .study-tabs button{flex-direction:column;gap:6px;padding:7px 4px 11px;font-size:10px;min-width:0;}
+ .study-workspace .study-tabs button::after{left:4px;right:4px;}
+ .study-workspace .compact-source>div{display:block}.study-workspace .compact-source h2{max-width:calc(100vw - 118px);font-size:11px}.study-workspace .compact-source p{font-size:10px;}
+ .study-workspace .chat-welcome{padding:22px 0;}.study-workspace .chat-welcome h3{font-size:18px}.study-workspace .chat-welcome p{font-size:12px}.study-workspace .chat-welcome>div{flex-direction:column;align-items:stretch}.study-workspace .chat-welcome button{padding:9px 10px;text-align:left;}
+ .study-workspace .study-composer{padding:10px;}.study-workspace .study-composer textarea{font-size:12px}.study-workspace .study-composer>div{gap:8px;}.study-workspace .study-composer .chat-send-controls{gap:5px}.study-workspace .study-composer .btn{padding:9px 11px;font-size:11px}.study-workspace .study-composer>div>span{font-size:10px}.study-workspace .chat-input-hint{font-size:9px;}
+}
+@media(prefers-reduced-motion:reduce){.study-workspace .chat-welcome,.study-workspace .assistant-controls>.study-field.control-open{animation:none}.study-workspace .study-tabs button,.study-workspace .study-tabs button::after,.study-workspace .study-tabs button svg,.assistant-controls>.study-field>span,.assistant-controls>.study-field>span svg,.unified-shell .assistant-controls select,.study-workspace .chat-welcome button,.assistant-control-rail button,.assistant-control-rail button svg{transition:none}}
+.assistant-controls .study-provider .control-link-label {display:inline;}
+@media(max-width:600px){.assistant-controls .study-provider .control-link-label{display:block;}}
+.unified-shell .unified-content .study-composer .chat-input-hint {font-size:11px;line-height:1.6;}
+/* A lighter composer: guidance is accessible without a permanent text row. */
+.unified-shell .study-composer>.composer-actions {justify-content:flex-end;}
+.study-workspace .study-chat .chat-welcome.is-leaving {animation:chat-welcome-out 220ms cubic-bezier(.2,.8,.2,1) both;pointer-events:none;}
+.study-workspace .study-message {animation:chat-message-in 180ms ease both;}
+@keyframes chat-welcome-out {from{opacity:1;transform:none}to{opacity:0;transform:translateY(-6px)}}
+@keyframes chat-message-in {from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.study-workspace .study-chat .chat-welcome.is-leaving,.study-workspace .study-message{animation:none;}}
+/* More legible side controls, without returning to the wide top toolbar. */
+@media(min-width:601px){
+ .study-workspace .study-layout {grid-template-columns:208px minmax(0,1fr);}
+ .study-workspace .assistant-controls {gap:20px;}
+}
+.study-workspace .assistant-controls>.study-field>span {font-size:13px;}
+.assistant-controls>.study-field>span svg {width:18px;height:18px;}
+.unified-shell .assistant-controls .study-field select {min-height:52px;font-size:14px;padding:11px 28px 11px 12px;border-radius:10px;}
+.study-workspace .assistant-controls>.assistant-source-link {font-size:13px;}
+.assistant-controls .study-provider b {font-size:12px;}
+.assistant-controls .study-provider span:not(.control-link-label) {font-size:11px;}
+.assistant-controls .study-provider .flow-link {font-size:12px;}
+@media(min-width:601px) and (max-width:1050px){.study-workspace .study-layout{grid-template-columns:172px minmax(0,1fr);}}
+@media(max-width:600px){
+ .assistant-control-rail button {font-size:10px;}.assistant-control-rail button svg {width:20px;height:20px;}
+ .study-workspace .assistant-controls>.assistant-source-link,.assistant-controls .study-provider .flow-link {font-size:10px;}
+}
+/* Shared heading: title, divider, tools and Library occupy one row. */
+.study-workspace .page-heading {display:flex;align-items:center;gap:24px;padding-bottom:16px;margin-bottom:18px;border-bottom:1px solid var(--border);}
+.study-workspace .page-heading>div:first-child {flex:0 0 208px;min-width:0;padding-right:18px;border-right:1px solid var(--border);}
+.study-workspace .page-heading-content {flex:1;min-width:0;}
+.study-workspace .page-heading .study-tabs {margin:0;border:0;gap:8px;align-items:center;}
+.study-workspace .page-heading .page-actions {flex:0 0 auto;width:auto;}
+/* One borderless input surface. The action cluster sits beside the text, not below. */
+.unified-shell .unified-content .study-composer {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:0;border-radius:14px;background:var(--surface-2);box-shadow:none;transition:background 180ms ease;}
+.unified-shell .unified-content .study-composer:focus-within {background:color-mix(in srgb,var(--primary) 7%,var(--surface-2));}
+.unified-shell .unified-content .study-composer textarea {width:100%;height:44px;min-height:44px;max-height:44px;margin:0;padding:2px 0;border:0;border-radius:0;background:transparent;box-shadow:none;resize:none;font-size:14px;line-height:1.6;outline:none;}
+.unified-shell .unified-content .study-composer textarea:focus-visible {outline:none;box-shadow:none;border:0;}
+.unified-shell .unified-content .study-composer>.composer-actions {margin:0;gap:0;justify-content:flex-end;min-width:0;}
+.unified-shell .unified-content .study-composer .chat-send-controls {gap:6px;flex-wrap:nowrap;margin:0;}
+.unified-shell .unified-content .study-composer .composer-send {display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:40px;min-width:40px;min-height:40px;height:40px;padding:0;border:0;border-radius:50%;}
+.study-workspace .composer-send svg {width:17px;height:17px;}
+.study-workspace .study-composer .chat-voice-start {width:40px;height:40px;min-height:40px;padding:0;background:color-mix(in srgb,var(--primary) 7%,transparent);}
+.study-workspace .study-composer.is-voice-active .composer-send {display:none;}
+@media(min-width:601px) and (max-width:1050px){
+ .study-workspace .page-heading{gap:18px;}.study-workspace .page-heading>div:first-child{flex-basis:172px;padding-right:12px;}
+ .study-workspace .page-heading .study-tabs {gap:0;}.study-workspace .page-heading .study-tabs button{padding:10px 8px;font-size:12px;}
+}
+@media(max-width:600px){
+ .study-workspace .page-heading{gap:8px;padding-bottom:12px;margin-bottom:14px;align-items:center;}
+ .study-workspace .page-heading>div:first-child{flex-basis:90px;padding-right:8px;}
+ .study-workspace .page-heading h1{font-size:18px;line-height:1.25;}
+ .study-workspace .page-heading .study-tabs {gap:0;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;}
+ .study-workspace .page-heading .study-tabs::-webkit-scrollbar {display:none;}
+ .study-workspace .page-heading .study-tabs button{flex:0 0 auto;padding:6px 5px 10px;gap:5px;font-size:10px;}
+ .study-workspace .page-heading .page-actions .flow-control {width:36px;min-height:44px;padding:0;}
+ .study-workspace .header-library-label {display:none;}
+ .unified-shell .unified-content .study-composer {padding:8px 10px;gap:6px;border-radius:12px;}
+ .unified-shell .unified-content .study-composer textarea {font-size:13px;}
+ .unified-shell .unified-content .study-composer.is-voice-active {grid-template-columns:minmax(0,1fr);gap:6px;}
+ .study-workspace .study-composer .chat-voice {flex-wrap:wrap;justify-content:flex-end;gap:5px;}
+ .study-workspace .study-composer .chat-voice-status {font-size:10px;gap:4px;}
+ .study-workspace .study-composer .chat-voice-wave {gap:2px;}.study-workspace .study-composer .chat-voice-wave i{width:2px;}
+ .study-workspace .study-composer .chat-voice-stop {min-height:36px;font-size:10px;padding:8px;gap:5px;}
+ .study-workspace .study-composer .chat-voice-stop svg{width:14px;height:14px;}
+ .study-workspace .study-composer .chat-voice .study-icon {width:32px;min-height:36px;}
+}
+@media(prefers-reduced-motion:reduce){.unified-shell .unified-content .study-composer{transition:none;}}
+.unified-shell .unified-content .page-heading p {font-size:11px;line-height:1.6;margin:4px 0 0;white-space:nowrap;}
+@media(min-width:601px) and (max-width:1050px){.unified-shell .unified-content .page-heading p{font-size:10px;}}
+/* Give the heading its natural width; replace hard rules with quiet tonal cues. */
+.study-workspace .page-heading {position:relative;border-bottom:0;padding-bottom:12px;margin-bottom:14px;}
+.study-workspace .page-heading>div:first-child {flex:0 0 auto;min-width:248px;position:relative;border-right:0;padding-right:24px;}
+.study-workspace .page-heading>div:first-child::after {content:"";position:absolute;right:0;top:4px;bottom:4px;width:1px;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--primary) 24%,transparent),transparent);pointer-events:none;}
+.study-workspace .page-heading::after {content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--primary) 10%,transparent) 25%,color-mix(in srgb,var(--primary) 5%,transparent) 75%,transparent);pointer-events:none;}
+.unified-shell .unified-content .page-heading p {font-size:12px;line-height:1.5;white-space:nowrap;}
+.study-workspace .page-heading .study-tabs {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;}
+.study-workspace .page-heading .study-tabs::-webkit-scrollbar {display:none;}
+.study-workspace .page-heading .study-tabs button {flex:0 0 auto;white-space:nowrap;}
+.study-workspace .assistant-controls {border-right:0;}
+.study-workspace .assistant-controls>.study-provider {border-top:0;padding-top:8px;}
+.unified-shell .assistant-controls .study-field select {border:0;background:color-mix(in srgb,var(--primary) 4%,var(--surface-2));box-shadow:none;transition:background 180ms ease,box-shadow 180ms ease;}
+.unified-shell .assistant-controls .study-field select:is(:hover,:focus-visible) {border:0;background:color-mix(in srgb,var(--primary) 11%,var(--surface-2));box-shadow:0 4px 14px color-mix(in srgb,var(--text) 4%,transparent);}
+.study-workspace .study-chat.is-empty .study-messages>.floating-scroll-content {justify-content:flex-start;padding-top:clamp(8px,2.5vh,24px);}
+.study-workspace .study-chat .chat-welcome {padding:12px 6px 24px;}
+@media(min-width:601px) and (max-width:1050px){
+ .study-workspace .page-heading>div:first-child {min-width:224px;padding-right:18px;}
+ .unified-shell .unified-content .page-heading p {font-size:12px;}
+}
+@media(max-width:600px){
+ .study-workspace .page-heading>div:first-child {flex:0 0 90px;min-width:0;padding-right:8px;}
+ .study-workspace .assistant-controls>.study-field.control-open {border:0;box-shadow:var(--shadow-sm);}
+ .study-workspace .study-chat.is-empty .study-messages>.floating-scroll-content {padding-top:8px;}
+ .study-workspace .study-chat .chat-welcome {padding:10px 0 20px;}
+}
+@media(prefers-reduced-motion:reduce){.unified-shell .assistant-controls .study-field select{transition:none;}}

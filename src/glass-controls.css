@@ -1,0 +1,72 @@
+/* Borderless app surfaces. Geometry remains stable; focus uses a soft glow,
+   never a sharp cream/white ring. Functional crop guides are not decoration. */
+body *:not(.crop-frame):not(.bounded-crop-frame),body *::before,body *::after {border-color:transparent !important;}
+body :focus,body :focus-within {outline:none !important;}
+body :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible {outline:none !important;box-shadow:0 3px 18px color-mix(in srgb,var(--primary) 24%,transparent) !important;}
+body :is(input,textarea):focus-visible {background-color:color-mix(in srgb,var(--primary) 7%,var(--surface-2));}
+body a:focus-visible {text-decoration:underline;text-underline-offset:4px;}
+body :is(input,textarea,select,button):disabled {cursor:default;}
+body input:is([type=checkbox],[type=radio]) {appearance:none;position:relative;display:inline-block;vertical-align:middle;width:17px;height:17px;min-width:17px;min-height:17px;margin:0 6px 0 0;padding:0;border:0;background:var(--surface-2);border-radius:5px;cursor:pointer;}
+body input[type=radio] {border-radius:50%;}
+body input[type=checkbox]:checked {background:var(--primary);}
+body input[type=checkbox]:checked::after {content:"✓";position:absolute;inset:0;display:grid;place-items:center;font-size:13px;line-height:1;color:var(--on-primary);}
+body input[type=radio]:checked {background:radial-gradient(circle,var(--primary) 0 36%,var(--surface-2) 42%);}
+body input:is([type=checkbox],[type=radio]):disabled {opacity:.5;}
+body .unified-nav a.active,body .sidebar-highlight {box-shadow:none;}
+/* Custom listboxes escape scroll clipping and inherit the actual live palette. */
+.glass-select {display:inline-flex;position:relative;width:100%;min-width:0;vertical-align:middle;}
+.glass-select-native {display:none !important;}
+.glass-select.appearance-pill {padding:0;background:transparent;}
+body .glass-select-trigger {display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-width:0;min-height:44px;padding:10px 13px;border:0;border-radius:12px;color:var(--text);font:inherit;font-size:14px;text-align:left;cursor:pointer;position:relative;overflow:hidden;background:linear-gradient(155deg,color-mix(in srgb,var(--primary) 9%,var(--surface-2)),color-mix(in srgb,var(--primary) 2%,var(--surface-2)) 65%);box-shadow:0 3px 14px color-mix(in srgb,var(--text) 3%,transparent);transition:background 180ms ease,box-shadow 180ms ease,transform 180ms ease;}
+.glass-select-trigger>span {display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
+.glass-select-trigger>svg {width:16px;height:16px;flex-shrink:0;color:var(--muted);transition:transform 200ms ease;}
+.glass-select-trigger.is-open>svg {transform:rotate(180deg);}
+.glass-select-trigger::before {content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 20%,color-mix(in srgb,var(--surface) 28%,transparent) 50%,transparent 80%);transform:translateX(-140%);}
+.glass-select-trigger:hover:not(:disabled)::before {animation:glass-control-sheen 650ms ease;}
+body .glass-select-trigger:is(:hover,.is-open):not(:disabled) {background:linear-gradient(155deg,color-mix(in srgb,var(--primary) 14%,var(--surface-2)),color-mix(in srgb,var(--primary) 5%,var(--surface-2)) 70%);box-shadow:0 5px 18px color-mix(in srgb,var(--text) 6%,transparent);}
+body .glass-select-trigger:disabled {opacity:.5;cursor:default;}
+.glass-select-menu,.palette-menu {position:fixed;z-index:1000;padding:7px;border:0;border-radius:16px;background:linear-gradient(145deg,color-mix(in srgb,var(--primary) 6%,var(--surface)) ,color-mix(in srgb,var(--surface) 93%,transparent));backdrop-filter:blur(22px) saturate(125%);box-shadow:0 12px 42px color-mix(in srgb,var(--text) 14%,transparent);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--muted) transparent;animation:glass-menu-in 180ms cubic-bezier(.2,.8,.2,1) both;color:var(--text);font-family:var(--font-interface,inherit);}
+.glass-select-menu>button {display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:40px;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:var(--text);font:inherit;font-size:13px;line-height:1.55;text-align:left;cursor:pointer;transition:background 150ms ease,color 150ms ease;}
+.glass-select-menu>button>span {min-width:0;overflow-wrap:anywhere;}
+.glass-select-menu>button>svg {width:15px;height:15px;color:var(--primary);flex-shrink:0;}
+.glass-select-menu>button:is(.is-active,[aria-selected=true]) {background:linear-gradient(110deg,color-mix(in srgb,var(--primary) 14%,transparent),color-mix(in srgb,var(--primary) 6%,transparent));color:var(--text);}
+.glass-select-menu>button:disabled {opacity:.45;cursor:default;}
+.glass-select-empty {display:block;padding:12px;font-size:12px;color:var(--muted);}
+.unified-shell .assistant-controls .glass-select-trigger {min-height:52px;font-size:14px;padding:11px 13px;}
+.font-row .glass-select,.typography-row .glass-select {width:210px;flex-shrink:0;}
+.study-reader-controls .glass-select {width:auto;max-width:280px;flex:1;}
+/* The heading width sets the side-column width, keeping both fading separators
+   on the same axis even with user-uploaded fonts. */
+@media(min-width:601px){.study-workspace .study-layout{grid-template-columns:var(--assistant-control-width,248px) minmax(0,1fr);}}
+.study-workspace .assistant-controls::after {content:"";position:absolute;right:0;top:0;bottom:0;width:1px;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--primary) 24%,transparent) 18%,color-mix(in srgb,var(--primary) 14%,transparent) 70%,transparent);pointer-events:none;}
+.study-workspace .study-messages>.floating-scroll-content {padding-left:12px;}
+.study-workspace .study-chat .chat-welcome {padding-left:0;}
+body .composer-clear {display:inline-flex;align-items:center;justify-content:center;width:32px;height:36px;min-height:36px;flex:0 0 32px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer;animation:composer-clear-in 130ms ease both;transition:color 160ms ease,background 160ms ease;}
+.composer-clear svg {width:16px;height:16px;}
+body .composer-clear:hover:not(:disabled) {background:color-mix(in srgb,var(--primary) 9%,transparent);color:var(--primary);}
+body .composer-clear:disabled {opacity:.45;}
+.study-composer .chat-voice {min-width:0;}
+@keyframes glass-control-sheen {to{transform:translateX(140%)}}
+@keyframes glass-menu-in {from{opacity:0;transform:translateY(-5px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes composer-clear-in {from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+@media(max-width:600px){.study-workspace .assistant-controls::after{display:none}.study-workspace .study-messages>.floating-scroll-content{padding-left:4px}body .composer-clear{width:28px;flex-basis:28px}.study-reader-controls .glass-select{min-width:100px;max-width:100%}}
+@media(prefers-reduced-motion:reduce){.glass-select-trigger,.glass-select-trigger>svg,.glass-select-menu,.glass-select-menu>button,.composer-clear{transition:none !important;animation:none !important}.glass-select-trigger:hover::before{animation:none}}
+@media(forced-colors:active){body :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid Highlight !important;box-shadow:none !important}.glass-select-menu{background:Canvas;outline:1px solid CanvasText !important}.glass-select-menu>button[aria-selected=true]{color:Highlight}.crop-frame{border-color:CanvasText !important}}
+/* User prefers the original quiet Source/Model/Style button faces. Only their
+   popup menus get the new glossy presentation. */
+body .assistant-controls .glass-select-trigger {border-radius:10px;background:color-mix(in srgb,var(--primary) 4%,var(--surface-2));box-shadow:none;transform:none;}
+body .assistant-controls .glass-select-trigger:is(:hover,.is-open):not(:disabled) {background:color-mix(in srgb,var(--primary) 11%,var(--surface-2));box-shadow:0 4px 14px color-mix(in srgb,var(--text) 4%,transparent);}
+.assistant-controls .glass-select-trigger::before {display:none;}
+@media(min-width:601px){.assistant-controls>.study-field{width:100%;max-width:190px;}}
+/* Match Settings' curved hover wave, with a more relaxed center-out underline. */
+.study-workspace .study-tabs button {isolation:isolate;}
+.study-workspace .study-tabs button>svg,.study-workspace .study-tabs button>span {position:relative;z-index:1;}
+.study-workspace .study-tabs button>svg {transition:transform 300ms cubic-bezier(.22,.8,.25,1);}
+.study-workspace .study-tabs button::before {content:"";position:absolute;width:190%;height:180%;left:-45%;top:55%;border-radius:46% 54% 43% 57%;background:color-mix(in srgb,var(--primary) 8%,transparent);pointer-events:none;opacity:0;transform:translateY(65%) rotate(-10deg);}
+.study-workspace .study-tabs button:is(:hover,:focus-visible)::before {animation:settings-wave 760ms cubic-bezier(.22,.8,.25,1) both;}
+.study-workspace .study-tabs button:is(:hover,:focus-visible) {background:transparent;color:var(--primary);}
+.study-workspace .study-tabs button:is(:hover,:focus-visible)>svg {transform:translateY(-1px) rotate(-5deg) scale(1.07);}
+.study-workspace .study-tabs button::after {border-radius:2px;transition:transform 350ms cubic-bezier(.22,1,.36,1);transition-delay:0s;}
+.study-workspace .study-tabs button:hover::after {transition-delay:100ms;}
+.study-workspace .study-tabs button:is(:focus-visible,[aria-selected=true])::after {transition-delay:0s;}
+@media(prefers-reduced-motion:reduce){.study-workspace .study-tabs button::before{animation:none !important}.study-workspace .study-tabs button::after,.study-workspace .study-tabs button>svg{transition:none !important;}}

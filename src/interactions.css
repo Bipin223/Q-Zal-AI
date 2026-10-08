@@ -1,0 +1,278 @@
+/* Theme-led feedback: soft fills, transform-only waves, no extra border contrast. */
+.dashboard-content .dash-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: block;
+  background: color-mix(in srgb, var(--surface-2) 92%, var(--muted));
+  border: 0;
+  color: var(--text);
+  text-decoration: none;
+  box-shadow: none;
+  transition: transform 240ms ease, background-color 240ms ease;
+}
+.dashboard-content .dash-card::before,
+.dashboard-content .dash-card::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  width: 180%;
+  height: 220%;
+  left: -40%;
+  top: 68%;
+  border-radius: 43% 57% 46% 54%;
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  opacity: 0;
+  transform: translate3d(-12%, 24%, 0) rotate(-12deg);
+}
+.dashboard-content .dash-card::after {
+  background: color-mix(in srgb, var(--muted) 9%, transparent);
+  top: 82%;
+  border-radius: 57% 43% 54% 46%;
+}
+.dashboard-content .dash-card:is(:hover, :focus-visible) {
+  transform: translateY(-2px);
+  box-shadow: none;
+}
+.dashboard-content .dash-card:is(:hover, :focus-visible)::before {
+  animation: card-wave 850ms cubic-bezier(.2,.7,.25,1) both;
+}
+.dashboard-content .dash-card:is(:hover, :focus-visible)::after {
+  animation: card-wave 1050ms cubic-bezier(.2,.7,.25,1) 60ms both;
+}
+@keyframes card-wave {
+  0% { opacity: 0; transform: translate3d(-12%,24%,0) rotate(-12deg); }
+  40% { opacity: 1; }
+  100% { opacity: 1; transform: translate3d(8%,-28%,0) rotate(8deg); }
+}
+.dash-card-arrow {
+  position: absolute;
+  top: 18px;
+  right: 16px;
+  width: 17px;
+  height: 17px;
+  color: var(--muted);
+  opacity: .6;
+  transition: transform 240ms ease, color 240ms ease;
+}
+.dashboard-content .dash-card .label { display: block; padding-right: 22px; }
+.dashboard-content .dash-card .delta { display: block; }
+.dash-card-destination { display: block; margin-top: 10px; font-size: 11px; color: var(--muted); }
+.dashboard-content .dash-card:is(:hover, :focus-visible) .dash-card-arrow {
+  color: var(--primary);
+  transform: translate(2px,-2px);
+}
+.dashboard-content .dash-card:active { transform: translateY(0) scale(.99); }
+
+/* Navigation morphs in place; labels and layout never jump. */
+.unified-nav a, .sidebar-bottom a {
+  transition: border-radius 300ms ease, background-color 220ms ease, color 220ms ease;
+}
+.unified-nav a svg, .sidebar-bottom a svg {
+  transition: transform 300ms cubic-bezier(.2,.7,.25,1);
+}
+.unified-nav a:is(:hover, :focus-visible), .sidebar-bottom a:is(:hover, :focus-visible) {
+  border-radius: 16px 9px 16px 9px;
+  background-color: color-mix(in srgb, var(--primary) 8%, var(--surface-2));
+  color: var(--primary);
+  transform: none;
+}
+.unified-nav a:is(:hover, :focus-visible) svg, .sidebar-bottom a:is(:hover, :focus-visible) svg {
+  transform: scale(1.1) rotate(-5deg);
+}
+.unified-nav a:active svg, .sidebar-bottom a:active svg { transform: scale(.96); }
+.sidebar-collapsed .unified-nav a.active:is(:hover, :focus-visible) { color: var(--primary-contrast, #fff); }
+
+/* Popovers remain click-controlled and keyboard-accessible. */
+.notifications-popover, .profile-popover {
+  transform-origin: top right;
+  animation: popup-morph 220ms cubic-bezier(.2,.7,.25,1) both;
+  transition: background-color 240ms ease, border-radius 300ms ease;
+}
+.notifications-popover:is(:hover, :focus-within), .profile-popover:is(:hover, :focus-within) {
+  background-color: color-mix(in srgb, var(--surface-2) 32%, var(--surface));
+  border-radius: 14px;
+}
+@keyframes popup-morph {
+  from { opacity: 0; transform: translateY(-5px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.profile-menu-actions a {
+  transition: background-color 220ms ease, color 220ms ease, border-radius 300ms ease;
+}
+.profile-menu-actions a svg { transition: transform 300ms ease; }
+.profile-menu-actions a:is(:hover, :focus-visible) {
+  border-radius: 15px 8px 15px 8px;
+  background: color-mix(in srgb, var(--primary) 9%, var(--surface-2));
+}
+.profile-menu-actions a:is(:hover, :focus-visible) svg { transform: translateY(-2px) rotate(-4deg); }
+.unified-topbar .notifications-anchor > .topbar-icon, .unified-topbar .topbar-avatar {
+  transition: border-radius 300ms ease, background-color 220ms ease, box-shadow 220ms ease;
+}
+.unified-topbar .notifications-anchor > .topbar-icon:is(:hover, :focus-visible) {
+  border-radius: 16px 10px 16px 10px;
+  background: color-mix(in srgb, var(--primary) 9%, var(--surface-2));
+}
+.unified-topbar .topbar-avatar:is(:hover, :focus-visible) {
+  border-radius: 40% 50% 40% 50%;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 10%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-content .dash-card, .dash-card-arrow,
+  .unified-nav a, .sidebar-bottom a, .unified-nav a svg, .sidebar-bottom a svg,
+  .notifications-popover, .profile-popover, .profile-menu-actions a, .profile-menu-actions a svg,
+  .unified-topbar .notifications-anchor > .topbar-icon, .unified-topbar .topbar-avatar { transition: none; animation: none; }
+  .dashboard-content .dash-card:is(:hover, :focus-visible, :active),
+  .dashboard-content .dash-card:is(:hover, :focus-visible) .dash-card-arrow,
+  .unified-nav a:is(:hover, :focus-visible, :active) svg,
+  .sidebar-bottom a:is(:hover, :focus-visible, :active) svg,
+  .profile-menu-actions a:is(:hover, :focus-visible) svg { transform: none; }
+  .dashboard-content .dash-card:is(:hover, :focus-visible)::before,
+  .dashboard-content .dash-card:is(:hover, :focus-visible)::after { animation: none; opacity: 1; transform: none; }
+}
+
+/* Optional dwell activation is independent of the visual hover effects above. */
+.sidebar-bottom .hover-mode-toggle {
+  width: 100%; height: 46px; display: flex; align-items: center; gap: 13px;
+  padding: 0 13px; margin: 3px 0; border: 0; border-radius: 7px;
+  background: transparent; color: var(--muted); font: inherit; font-size: 13px;
+  font-weight: 500; text-align: left; cursor: pointer;
+}
+.hover-mode-toggle svg { width: 19px; height: 19px; flex: 0 0 19px; stroke-width: 1.8; }
+.hover-mode-toggle span { flex: 1; display: flex; justify-content: space-between; gap: 8px; }
+.hover-mode-toggle small { font-size: 11px; opacity: .85; }
+.sidebar-bottom .hover-mode-toggle:is(:hover,[aria-checked="true"]) { color: var(--primary); background: color-mix(in srgb,var(--primary) 9%,var(--surface)); }
+.sidebar-collapsed .sidebar-bottom .hover-mode-toggle { width: 48px; margin-inline: auto; padding: 0; justify-content: center; }
+.sidebar-collapsed .hover-mode-toggle span { display: none; }
+@media(max-width:900px) {
+  .sidebar-collapsed .sidebar-bottom .hover-mode-toggle { width: 100%; padding: 0 13px; justify-content: flex-start; }
+  .sidebar-collapsed .hover-mode-toggle span { display: flex; }
+  .unified-shell:not(.mobile-sidebar-open) .unified-sidebar { visibility: hidden; pointer-events: none; }
+  .mobile-sidebar-open .unified-sidebar { visibility: visible; }
+}
+
+/* A clear state indicator stays visible even in the icon-only sidebar. */
+.sidebar-bottom .hover-mode-toggle { position: relative; transition: background-color 200ms ease, color 200ms ease; }
+.hover-mode-toggle svg { transition: transform 220ms ease; }
+.hover-mode-toggle.switch-changed[aria-checked="true"] svg { animation: hover-pointer-on 200ms cubic-bezier(.2,.7,.25,1) both; }
+.hover-mode-toggle.switch-changed[aria-checked="false"] svg { animation: hover-pointer-off 200ms ease both; }
+.hover-mode-dot {
+  position: absolute; left: 26px; top: 27px; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--muted); box-shadow: 0 0 0 2px var(--surface);
+  transition: background-color 220ms ease, box-shadow 220ms ease;
+}
+.hover-mode-toggle[aria-checked="true"] .hover-mode-dot {
+  background: var(--primary);
+}
+.hover-mode-toggle small { padding: 2px 6px; border-radius: 12px; background: var(--surface-2); }
+.hover-mode-toggle[aria-checked="true"] small { background: color-mix(in srgb,var(--primary) 16%,var(--surface)); }
+.sidebar-collapsed .hover-mode-dot { left: 29px; }
+@keyframes hover-pointer-on { 0% { transform: rotate(0) scale(1); } 45% { transform: rotate(-12deg) scale(1.2); } 100% { transform: rotate(-6deg) scale(1.08); } }
+@keyframes hover-pointer-off { from { transform: rotate(-6deg) scale(1.08); } to { transform: rotate(0) scale(1); } }
+@keyframes hover-dot-on { from { transform: scale(.7); } 55% { transform: scale(1.4); } to { transform: scale(1); } }
+@media(max-width:900px) { .sidebar-collapsed .hover-mode-dot { left: 26px; } }
+@media(prefers-reduced-motion:reduce) {
+  .hover-mode-toggle svg, .hover-mode-toggle[aria-checked="true"] svg, .hover-mode-toggle[aria-checked="false"] svg,
+  .hover-mode-dot, .hover-mode-toggle[aria-checked="true"] .hover-mode-dot { animation: none; transition: none; transform: none; }
+}
+
+.read-more-note { display: block; line-height: 1.55; }
+.read-more-preview { display: inline; }
+.read-more-preview::after { content: '…'; margin-left: 2px; opacity: .4; }
+.read-more-button {
+  padding: 0 2px; border: 0; background: transparent; color: var(--primary);
+  font: inherit; font-size: .93em; cursor: pointer; border-radius: 3px;
+  text-decoration: underline; text-decoration-color: color-mix(in srgb,var(--primary) 30%,transparent); text-underline-offset: 3px;
+}
+.read-more-button:hover { text-decoration-color: var(--primary); }
+.read-more-button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.read-more-fade { mask-image: linear-gradient(90deg,#000 35%,rgb(0 0 0 / .55)); }
+
+/* Only a deliberate switch change animates; route remounts keep the state still. */
+.hover-mode-toggle[aria-checked="true"] svg { transform: rotate(-6deg) scale(1.08); }
+.hover-mode-toggle.switch-changed[aria-checked="true"] .hover-mode-dot { animation: hover-dot-on 200ms ease both; }
+
+/* A single shared highlight morphs between sidebar tools, without an onset delay. */
+.sidebar-morph-nav { position: relative; isolation: isolate; }
+.sidebar-highlight {
+  position: absolute; top: 0; left: 0; z-index: -1; pointer-events: none; border-radius: 10px;
+  background: color-mix(in srgb,var(--primary) 12%,var(--surface));
+  box-shadow: inset 3px 0 0 var(--primary);
+  transition: transform 160ms cubic-bezier(.2,.7,.25,1),width 160ms ease,height 160ms ease,border-radius 160ms ease;
+  transition-delay: 0s;
+}
+.unified-shell .sidebar-morph-nav a,
+.unified-shell .sidebar-morph-nav a:is(.active,:hover,:focus-visible) {
+  position: relative; background: transparent; box-shadow: none;
+}
+.unified-shell .sidebar-morph-nav a.active { color: var(--primary); }
+.sidebar-morph-nav:has(a:hover) .sidebar-highlight { border-radius: 16px 9px 16px 9px; }
+.sidebar-morph-nav:has(a:hover) a.active:not(:hover) { color: var(--muted); }
+.sidebar-morph-nav a:hover { color: var(--primary); }
+@media(prefers-reduced-motion:reduce) {
+  .hover-mode-toggle.switch-changed svg,.hover-mode-toggle[aria-checked="true"] svg,
+  .hover-mode-toggle.switch-changed[aria-checked="true"] .hover-mode-dot { animation: none; transform: none; }
+  html[data-theme] .theme-toggle.theme-toggle-shared { transition: none; }
+  html[data-theme] .theme-toggle.theme-toggle-shared:hover { transform: none; }
+  .sidebar-highlight { transition: none; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .hover-mode-toggle.switch-changed[aria-checked] svg { animation: none; }
+}
+.unified-shell.sidebar-collapsed .sidebar-morph-nav a:is(.active,:hover,:focus-visible) { color: var(--primary); }
+
+/* State remains legible in every palette, including monochrome AMOLED. */
+.sidebar-bottom .hover-mode-toggle { --hover-state-surface: var(--surface); }
+.sidebar-bottom .hover-mode-toggle:is(:hover,[aria-checked="true"]) { --hover-state-surface: color-mix(in srgb,var(--primary) 9%,var(--surface)); }
+.hover-mode-toggle .hover-mode-dot {
+  width: 8px; height: 8px; box-sizing: border-box; background: transparent;
+  border: 2px solid var(--muted); box-shadow: 0 0 0 2px var(--hover-state-surface);
+}
+.hover-mode-toggle[aria-checked="true"] .hover-mode-dot { background: var(--primary); border-color: var(--primary); }
+.hover-mode-toggle small { opacity: 1; color: var(--muted); background: var(--surface-2); }
+.hover-mode-toggle[aria-checked="true"] small { background: var(--primary); color: var(--on-primary); }
+
+/* Preset-specific collapsed gradients must not cover the moving surface in On mode. */
+html[data-theme] .unified-shell.sidebar-collapsed .sidebar-morph-nav a.active {
+  background: transparent; box-shadow: none; color: var(--primary);
+}
+html[data-theme] .unified-shell.sidebar-collapsed .unified-nav:not(.sidebar-morph-nav) a.active:is(:hover,:focus-visible) { color: var(--on-primary); }
+/* Dark-palette accents are light: use the deep theme background as badge ink. */
+html.dark .hover-mode-toggle[aria-checked="true"] small { color: var(--bg); }
+
+/* Canonical day/night control: icon-only, no square frame on any page or theme. */
+html[data-theme] .theme-toggle.theme-toggle-shared,
+html[data-theme]:not([data-theme='default']) .unified-topbar .theme-toggle.theme-toggle-shared,
+html[data-theme]:not([data-theme='default']) .appearance-mode .theme-toggle.theme-toggle-shared {
+  width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--text); box-shadow: none;
+  transform: none; transition: background-color 160ms ease, color 160ms ease;
+}
+html[data-theme] .theme-toggle.theme-toggle-shared:is(:hover,:focus-visible),
+html[data-theme]:not([data-theme='default']) .unified-topbar .theme-toggle.theme-toggle-shared:is(:hover,:focus-visible),
+html[data-theme]:not([data-theme='default']) .appearance-mode .theme-toggle.theme-toggle-shared:is(:hover,:focus-visible) {
+  background: var(--surface-2); color: var(--primary); border: 0;
+  box-shadow: none; transform: none;
+}
+@media(prefers-reduced-motion:reduce) {
+  html[data-theme] .theme-toggle.theme-toggle-shared { transition: none; }
+}
+
+/* Text-link feedback: one underline expands symmetrically from the center. */
+:is(.nav-links a,.footer-col a,.auth-switch a,.auth-meta > a,.list-title > a,.study-recent-head > a,.read-more-button) {
+  position: relative; text-decoration: none;
+}
+:is(.nav-links a,.auth-switch a,.auth-meta > a,.read-more-button) { display: inline-block; }
+.footer-col a { width: fit-content; max-width: 100%; }
+:is(.nav-links a,.footer-col a,.auth-switch a,.auth-meta > a,.list-title > a,.study-recent-head > a,.read-more-button)::after {
+  content: ''; position: absolute; pointer-events: none; left: 0; right: 0; bottom: -3px;
+  height: 1.5px; border-radius: 2px; background: currentColor;
+  transform: scaleX(0); transform-origin: center center;
+  transition: transform 260ms cubic-bezier(.2,.7,.25,1); transition-delay: 0s;
+}
+:is(.nav-links a,.footer-col a,.auth-switch a,.auth-meta > a,.list-title > a,.study-recent-head > a,.read-more-button):is(:hover,:focus-visible)::after { transform: scaleX(1); }
+.read-more-button:hover { text-decoration: none; }
+@media(prefers-reduced-motion:reduce) {
+  :is(.nav-links a,.footer-col a,.auth-switch a,.auth-meta > a,.list-title > a,.study-recent-head > a,.read-more-button)::after { transition: none; }
+}

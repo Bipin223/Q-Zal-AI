@@ -1,0 +1,245 @@
+.local-admin-entry p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 12px 0;
+}
+.local-admin-entry .btn {
+  width: 100%;
+}
+.local-admin-workspace {
+  margin-top: 28px;
+  padding: 22px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--surface-2) 65%, var(--bg));
+}
+.local-admin-title {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.local-admin-title > svg {
+  width: 20px;
+  height: 20px;
+  color: var(--primary);
+}
+.local-admin-title h3 {
+  margin: 0;
+  font-size: 17px;
+}
+.local-admin-workspace p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+.local-admin-title p {
+  margin: 4px 0 14px;
+}
+.local-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0;
+}
+.local-admin-actions svg {
+  width: 17px;
+  height: 17px;
+}
+.local-admin-restore {
+  margin-top: 22px;
+  padding: 18px;
+  border-radius: 14px;
+  background: var(--surface);
+}
+.local-admin-actions button {
+  transition:
+    background 0.25s ease,
+    transform 0.25s ease;
+}
+.local-admin-actions button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .local-admin-actions button {
+    transition: none;
+    transform: none !important;
+  }
+}
+@media (max-width: 600px) {
+  .local-admin-workspace {
+    padding: 16px;
+  }
+  .local-admin-actions .btn {
+    font-size: 12px;
+    padding: 10px;
+  }
+}
+.backup-security {
+  margin: 20px 0;
+}
+.backup-key-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+}
+.backup-key-choice input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.backup-key-choice svg,
+.backup-key-notice svg,
+.backup-unlock b svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  color: var(--primary);
+}
+.backup-passphrases {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.backup-passphrases > p {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.backup-passphrases .field,
+.backup-unlock .field {
+  min-width: 0;
+}
+.backup-passphrases input,
+.backup-unlock input {
+  width: 100%;
+  min-width: 0;
+}
+.backup-unlock b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.backup-key-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+@media (max-width: 600px) {
+  .backup-passphrases {
+    grid-template-columns: 1fr;
+  }
+  .backup-key-choice {
+    align-items: flex-start;
+    font-size: 13px;
+  }
+}
+/* The backup workspace is a full-width section, never the label-column child. */
+.settings-section > .local-admin-workspace {
+  grid-column: 1/-1;
+  width: 100%;
+  min-width: 0;
+  margin-top: 14px;
+}
+.local-admin-workspace {
+  padding: 22px 24px;
+}
+.local-admin-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 30px;
+  align-items: start;
+  margin-top: 6px;
+}
+.local-admin-copy,
+.local-admin-transfer {
+  min-width: 0;
+}
+.local-admin-copy > p {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.8;
+}
+.local-admin-copy > p:last-child {
+  font-size: 12px;
+  opacity: 0.85;
+}
+.local-admin-transfer .backup-security {
+  margin: 0 0 14px;
+}
+.local-admin-transfer .backup-key-choice {
+  font-size: 13px;
+  align-items: center;
+}
+.local-admin-transfer .local-admin-actions {
+  flex-wrap: nowrap;
+  margin: 14px 0 10px;
+}
+.local-admin-transfer .local-admin-actions > .btn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  font-size: 13px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 0;
+}
+.local-admin-transfer .local-admin-guide {
+  font-size: 12px;
+  line-height: 1.75;
+  margin: 0;
+  color: var(--muted);
+}
+.local-admin-transfer .backup-passphrases {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.local-admin-transfer .backup-passphrases > p {
+  font-size: 12px;
+  line-height: 1.7;
+}
+.local-admin-workspace .local-admin-restore {
+  width: 100%;
+  min-width: 0;
+}
+.local-admin-transfer .local-admin-actions > .btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface-2));
+  box-shadow: 0 5px 18px color-mix(in srgb, var(--primary) 6%, transparent);
+}
+@media (max-width: 800px) {
+  .local-admin-overview {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+@media (max-width: 600px) {
+  .local-admin-workspace {
+    padding: 18px 16px;
+  }
+  .local-admin-title h3 {
+    font-size: 16px;
+  }
+  .local-admin-transfer .local-admin-actions {
+    gap: 8px;
+  }
+  .local-admin-transfer .local-admin-actions > .btn {
+    font-size: 12px;
+    padding: 10px 8px;
+    gap: 5px;
+  }
+}
+@media (max-width: 350px) {
+  .local-admin-transfer .local-admin-actions {
+    flex-wrap: wrap;
+  }
+  .local-admin-transfer .local-admin-actions > .btn {
+    flex-basis: 100%;
+  }
+}

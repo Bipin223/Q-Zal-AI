@@ -1,0 +1,392 @@
+/* Keep focus glow on the single rounded composer, never on an inner rectangle. */
+.unified-shell .unified-content .study-composer textarea,
+.unified-shell
+  .unified-content
+  .study-composer
+  textarea:is(:focus, :focus-visible, :disabled) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  border-radius: 0;
+  transform: none !important;
+}
+.study-workspace .study-chat-actions .text-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.study-workspace .study-chat-actions svg {
+  width: 14px;
+  height: 14px;
+}
+.chat-undo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 12px;
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--primary) 7%, var(--surface));
+  font-size: 12px;
+  margin-bottom: 10px;
+  animation: chat-undo-in 240ms ease both;
+}
+.chat-undo > svg,
+.chat-undo .text-button svg {
+  width: 15px;
+  height: 15px;
+}
+.chat-undo > span {
+  flex: 1;
+  color: var(--muted);
+}
+.chat-undo .text-button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+}
+.chat-undo .study-icon {
+  width: 28px;
+  min-height: 28px;
+  padding: 4px;
+}
+@keyframes chat-undo-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.chat-history-dialog {
+  width: min(580px, calc(100vw - 32px));
+  max-height: calc(100dvh - 40px);
+  margin: auto;
+  border: 0;
+  border-radius: 22px;
+  padding: 22px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  overflow: auto;
+}
+.chat-history-dialog::backdrop {
+  background: rgb(0 0 0 / 0.35);
+  backdrop-filter: blur(5px);
+}
+.chat-history-dialog[open] {
+  animation: chat-history-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes chat-history-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.chat-history-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.chat-history-heading > svg {
+  width: 22px;
+  height: 22px;
+  color: var(--primary);
+}
+.chat-history-heading > div {
+  flex: 1;
+  min-width: 0;
+}
+.chat-history-heading h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.chat-history-heading p {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 4px 0 0;
+  line-height: 1.6;
+}
+.chat-history-heading .study-icon {
+  width: 36px;
+  min-height: 36px;
+}
+.chat-history-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--surface-2);
+  padding: 0 12px;
+  border-radius: 12px;
+}
+.chat-history-search > svg {
+  width: 16px;
+  flex: none;
+  color: var(--muted);
+}
+.chat-history-search input {
+  min-width: 0;
+  width: 100%;
+  height: 44px;
+  border: 0;
+  background: transparent !important;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+.chat-history-scopes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+.chat-history-scopes button {
+  font: inherit;
+  font-size: 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  padding: 7px 9px;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    background 250ms ease,
+    color 250ms ease;
+}
+.chat-history-scopes button:is(:hover, [aria-pressed="true"]) {
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+}
+.chat-history-scopes span {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 11px;
+}
+.chat-history-list {
+  max-height: min(52vh, 440px);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--primary) 45%, transparent)
+    transparent;
+}
+.chat-history-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 34px;
+  gap: 5px;
+  align-items: center;
+  border-radius: 12px;
+  padding: 6px;
+  margin: 2px 0;
+  transition: background 240ms ease;
+}
+.chat-history-row:hover {
+  background: color-mix(in srgb, var(--primary) 5%, var(--surface-2));
+}
+.chat-history-open {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  color: var(--text);
+  padding: 9px 6px;
+  cursor: pointer;
+  min-width: 0;
+}
+.chat-history-open > svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  color: var(--muted);
+  transition: transform 250ms ease;
+}
+.chat-history-open:hover > svg:last-child {
+  transform: translate(2px, -2px);
+  color: var(--primary);
+}
+.chat-history-open > span {
+  min-width: 0;
+  flex: 1;
+}
+.chat-history-open b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+}
+.chat-history-open small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+.history-delete {
+  width: 34px;
+  min-height: 34px;
+  padding: 6px;
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  border-radius: 9px;
+  cursor: pointer;
+}
+.history-delete:hover {
+  color: #ef4444;
+  background: color-mix(in srgb, #ef4444 7%, transparent);
+}
+.history-delete svg {
+  width: 15px;
+  height: 15px;
+}
+.history-delete-confirm {
+  grid-column: 1/-1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  font-size: 12px;
+}
+.history-delete-confirm span {
+  flex: 1;
+}
+.history-delete-confirm button {
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  padding: 7px 9px;
+  cursor: pointer;
+  font: inherit;
+}
+.chat-history-empty {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  padding: 24px 6px;
+  font-size: 13px;
+  line-height: 1.8;
+}
+.chat-history-empty svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.study-reader .study-reader-controls {
+  display: grid;
+  grid-template-columns: auto auto minmax(130px, 1fr) 100px;
+  align-items: center;
+  gap: 8px;
+}
+.study-reader .study-reader-controls .btn {
+  padding: 8px 12px;
+  min-height: 40px;
+  gap: 6px;
+  font-size: 13px;
+}
+.study-reader-controls .glass-select {
+  min-width: 0;
+  width: 100%;
+}
+.study-reader-controls .glass-select-trigger {
+  min-height: 40px;
+  font-size: 12px;
+}
+@media (max-width: 800px) {
+  .study-reader .study-reader-controls {
+    grid-template-columns: minmax(0, 1fr) 90px;
+  }
+  .study-reader .study-reader-controls .btn {
+    justify-self: start;
+  }
+  .study-reader .study-reader-controls .reader-stop {
+    justify-self: stretch;
+  }
+}
+@media (max-width: 600px) {
+  .study-workspace .header-history-label {
+    display: none;
+  }
+  .study-workspace .page-heading .page-actions {
+    gap: 2px;
+  }
+  .chat-history-dialog {
+    padding: 16px;
+    border-radius: 18px;
+  }
+  .chat-history-heading h2 {
+    font-size: 18px;
+  }
+  .chat-undo {
+    padding: 7px 8px;
+    font-size: 11px;
+    gap: 5px;
+  }
+  .chat-undo .text-button {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-undo,
+  .chat-history-dialog[open] {
+    animation: none;
+  }
+  .chat-history-scopes button,
+  .chat-history-row,
+  .chat-history-open > svg {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+.chat-math {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: middle;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.chat-math-display {
+  display: block;
+  width: 100%;
+  margin: 14px 0;
+}
+.chat-math .katex {
+  font-size: 1.08em;
+}
+.chat-math-display .katex-display {
+  margin: 0;
+  padding: 5px 2px;
+  overflow-x: auto;
+}
+.chat-math-fallback {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.chat-undo {
+  flex-shrink: 0;
+}
+.unified-shell .unified-content .study-composer:focus-within {
+  box-shadow: 0 0 24px color-mix(in srgb, var(--primary) 15%, transparent) !important;
+  transition: box-shadow 250ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .unified-shell .unified-content .study-composer:focus-within {
+    transition: none;
+  }
+}
