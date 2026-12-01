@@ -32,4 +32,4 @@ function localAI() {
   }
   return { name: 'qzal-local-ai', configureServer: install, configurePreviewServer: install };
 }
-export default defineConfig({ plugins: [react(), localAI()], server: { allowedHosts: true } });
+export default defineConfig({ plugins: [react(), localAI()], server: { host: '127.0.0.1', port: 5173, strictPort: true, allowedHosts: true } });

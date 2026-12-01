@@ -9,7 +9,9 @@ npm install
 npm run dev
 ```
 
-Open the URL shown by Vite. Production build:
+Open the URL shown by Vite (development is pinned to `http://localhost:5173`). If port 5173 is already taken, Vite stops with an error instead of silently starting on another port and leaving `localhost:5173` pointed at a different project. `public/dev-sw.js` retires stale service-worker registrations left on this origin by older projects; Q-Zal AI itself does not use a service worker.
+
+Production build:
 
 ```bash
 npm run build
