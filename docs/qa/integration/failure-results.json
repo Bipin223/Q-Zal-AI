@@ -1,0 +1,14 @@
+{
+  "passed": [
+    "unsupported file",
+    "renamed fake PDF",
+    "corrupt PDF",
+    "oversize PDF",
+    "blank PDF",
+    "empty PDF blocked",
+    "DBMS browse filter does not classify a Java PDF as DBMS",
+    "all AI providers unconfigured"
+  ],
+  "errors": [],
+  "providerCalls": []
+}

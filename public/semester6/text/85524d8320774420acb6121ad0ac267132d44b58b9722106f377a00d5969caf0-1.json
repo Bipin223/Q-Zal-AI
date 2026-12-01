@@ -1,0 +1,1 @@
+{"text": "--- Source unit 1 ---\npublic class Listener_interface {\n    \n}\n", "extraction": {"pageCount": 1, "selectedPageRange": [1, 1], "pages": [{"page": 1, "method": "source-text", "characters": 41}], "warnings": ["Source units are not physical document page numbers."], "textEdited": false}}

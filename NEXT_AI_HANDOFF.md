@@ -1,3 +1,126 @@
+## Latest refinement: compact resource UI
+
+See `docs/COMPACT_UI_RELEASE.md`. Categories now start collapsed; shared Add/import controls are compact; flattened prose gains explicit heading/list treatment without changing raw sources. Existing expert system and optional Gemini/Groq features remain. Run `npm test` (305 checks) and `npm run build`. API live testing and Supabase connection remain pending.
+
+> **Latest — formatted reader + selected-passage AI:** See [docs/READER_FORMAT_RELEASE.md](docs/READER_FORMAT_RELEASE.md). Existing `/learn` now has headings, lists, reflowed paragraphs, preserved Java code and a Raw text toggle. Select text → Ask AI transfers source/page to the existing Study composer and sends once only when ready with an empty draft. No evidence is created by chat. Final tests: 297 automated, 32 new reader browser, 34 library regression, 14 actual PDF/invalid-file, 10 public production checks. Live Gemini/Groq and Supabase remain pending. Older release notes below are historical.
+
+# Latest continuation: resource-first Library
+
+Read docs/RESOURCE_FIRST_RELEASE.md first. Dashboard.jsx is now immediate category/resource-first, not subject-folder-first. Preserve shared AddResourceMenu, safe quiz scoping and existing evidence gates. Supabase remains unconnected; AI routes remain enabled, live keys untested. Current verification: 276 automated, 34 local UI, 11 actual PDF/invalid-file and 7 public production checks. Browser harnesses tools/qa; final artifacts docs/qa/resource-first. Do not confuse older notes below with latest UI.
+
+# Latest update: unified Library
+
+Read docs/WORKSPACE_RELEASE.md first. Dashboard now is the one semester-first Library. One card-menu semester selector; folders → chapters → integrated /learn reader. No separate Home/Materials navigation. /documents remains the manager/review deep-link route. Explicit chapter checkpoints in qzal-chapter-checkpoints are backed up; they are not mastery facts. S09/S10/S11 augment existing chapter rules. Source questions still require review. Gemini/Groq retained, unconfigured. Supabase remains unconnected. Latest ZIP includes the original prepared pack. Earlier history follows.
+
+> **Latest UI refinement:** See [docs/QZAL_UI_REFINEMENT.md](docs/QZAL_UI_REFINEMENT.md) for the cleaner learning flow, material sorting, accessible motion, preserved Gemini/Groq controls and latest regression results. No saved materials were removed. Live AI checks still require privately configured server keys.
+
+> **Current integration update:** See [docs/QZAL_INTEGRATION_HANDOFF.md](docs/QZAL_INTEGRATION_HANDOFF.md). The normal PDF → reviewed DBMS practice → saved evidence → explained recommendations flow is integrated and tested. Unreviewed samples and Java material do not drive DBMS diagnosis. Older notes below may predate these evidence gates.
+
+## Latest navigation adjustment
+
+Removed the sidebar's More tools disclosure. Home, Materials, Study, Practice,
+Progress, Revision notebook and Settings are now direct navigation links.
+No practice questions or feature logic were removed. Other calm-screen changes
+remain intact, including Study Options and its separate tool menu.
+
+## Current upgrade: calm learner interface
+
+The default navigation is now Home, Materials, Study and Progress. Advanced tools
+remain available in More tools, Study Options/More, and detailed-result disclosures.
+All route URLs, storage formats, the independent expert core and server provider
+routing are preserved. See `docs/BEGINNER_REDESIGN.md` for the feature map, server
+API-key setup instructions, security limitations and verification scope.
+
+The preview has no provider keys configured. Connection tests are now selectable
+by model and cancellable; key presence is not advertised as verified connectivity.
+Provider credentials must stay in `.env.local` or the host's server environment,
+never browser storage, workspace backups or VITE-prefixed variables.
+
+# Latest: explainable study path + supervisor-review exports
+
+- User approved topic maps, integrated expert planner, paper analysis and exports. Asked unclear "gradient exponent"; assistant asked whether visual gradient or algorithm requirement; no answer yet. Existing gradient styling left alone. Do NOT claim supervisor approval or trained ML.
+- KB1.1.0: DBMS expansion8topics48originalsampleMCQs; totals16topics/96items (12DBMS72items,4Java24items). Original48 item IDs/question hashes preserved. Lesson normalization adds4NF; no claim six questions exhaust a topic. Tests core countsupdated38.
+- Central heuristic policy src/lib/expert/policy.js. Existing9practice rules same thresholds; validateKnowledgeBase now rejects undefined/invalid rule thresholds. Engine ignores unknown bank-topic ids safely.
+- src/lib/planner/syllabusMap.js: verified earlier DBMS unit1–9/45hours PDF68–69; officialfile visuallychecked. Proposed topic/prereqmapping; 2025 units intentionallyempty (no verified DBMS unit map in suppliednewPDF). Documents organization adds syllabusUnitId; question expert topic now usable for brief/short/long too; source MCQs only enter grading. Backups retain/validate new unitmetadata.
+- studyPlan.js10declarative action rules combine objective expert decisions + explicit profile reading progress. Priority/P01prereq/P02weak trump reading; traces preserve facts; chronologyunitseqtie. 20/40/60min approximate session tasks (10practice/20reading,≤3), not measured speed. No mastery points from reading or written self-review.
+- paperAnalysis.js reviewed explicitlytagged Pastpaper records bycurric+subject; exactnormalized content/year/subjectduplicateupload suppression, withinpaper stemdedup, distinctquestions/marks/types/provenance. Unmapped/draft counts separate. Never predicts exams. Java denominator scoped to OOPcourse, not DBMSpapers.
+- StudyPlanner component embedded Mastery (existingoverview/cards/history preserved) with Nextsteps, Topicmap, Pastpapers, Reports tabs; responsive borderedlessicon220ms hoverreducedmotion. Mastery countdynamic16. Dashboardlayout/AIfeatures preserved.
+- reports.js scoped selectedsubject factcounts; originalfile/extractedsource/configuration excluded; written opt-in restricted torelatedmaterials. Escaped standaloneHTML print/savePDF, safe CSV formula-prefixguard; evidenceJSON; paperCSV/topicmapCSV; localadminquestion/rulereviewCSV blankreviewercolumns, no approval implied. downloadText MIMEtypesupdated forhtml/json/csv/md.
+- docs/EXPERT_STUDY_PATH.md supervisor conversation/checklist; all proposedthresholds teachinglinks pendingfacultyreview. Current quizattempts stillprototypebrowser-shared; no securepersonal grades, no liveDB/auth/teachergrading added.
+- Tests planner48,core38,library34,provider34=154unit/mockchecks. UIQA /data/qzal-planner-qa/check.mjs allviews/downloads/opt-in,9units/16topics,paperdedup,unsupported2025fallback,longqtopic/unitmapping,backup,4widths,noproviderrequests/errors. ExistingcoreUI script topiccountupdated16; libraryUI andAITools checked too. Latest preview https://retro-consistency-button-animation.trycloudflare.com/mastery (temporary; restart5173 ifdead).
+- NewmajorupgradeZIPshouldbe regenerated/exported; no secret env files/user backups included. User wants ZIP after5small upgrades or major; this is major.
+
+## Previous work
+
+# Latest: researched semester library + integrated reading/practice
+
+- User required extensive research BEFORE building. Official sources retrieved: FOHSS syllabus index https://fohss.tu.edu.np/downloads?category=352; older university PDF and revised 2025 PDF. 2025 scanned pages1–9 visually inspected; old tables extracted. Evidence/design references IES study guide, ADL xAPI completion-vs-success, W3C reduced-motion, MDN storage. Research artifact `docs/research/BCA_LIBRARY_RESEARCH.md` documents exact sources/limitations.
+- Two central curricula `src/lib/library/curriculum.js`: no automatic old-material remapping; unversioned defaults earlier. Corrected course lists including projects; 2025 has OOP2/DBMS3/ProjectIII6/internship8. Electives remain slots plus custom names. No automatic cohort inference.
+- My documents semester cards, curriculum/subject/type filters, year/unit/category metadata, source-linked practice. Imported docs inherit chosen filters; organization editable. Category separate from format. Preserve all original imports/AI links/downloads.
+- Manual per-profile reading records key qzal-study-progress, UUID ids, pages/bookmark/state/events (100 cap). ReadingNext rules L01continue/L02reviewdue3days/L03practice after read; project heuristic, never increases mastery. Dashboard adds next-reading card within existing recommendation panel; fourstat/twopanel structure unchanged.
+- SourceQuestions localadmin curation stores doc.questions[] (<=200) draft/reviewed, brief/short/long/mcq, marks/year/location/unit/optional known expert topic. Find questions is conservative numbered-line draft detection only. Reviewed mapped MCQs synchronized to qzal-question-bank via library/sourceBank.js; bank editor hides those (edit in source library). Removed/drafted questions/deleted docs remove mapped active entries; history retained. No secure admin auth claimed.
+- LibraryPractice multi-source samecurriculum sets, no duplicate stems/fillers, MCQ quizzes via StudyQuiz; origin local-bank ONLY when all mapped versions currently registered; otherwise source-bank and excluded from core diagnosis. Options shuffled. Provenance links in results.
+- Brief/short/long/mixed WrittenItem saves per-profile versioned response/self-review to qzal-written-practice; never grades or increases mastery. Read resets preserve written responses/quiz evidence/files/questions.
+- Backup validates/imports new metadata/questions/progress/written records; old missing fields defaultempty. Source/learner ids metadata retained; UUID storage ids avoid long-email backup limits. Existing attempts/auth still earlier browser-shared prototype, not fully per-student secure data.
+- Fixed same sibling React keys for reading/question panels (previousduplicate causes stale DOM). Fixed GlassSelect portal target: closest open dialog instead of body, so dropdowns inside native modal are not inert. Design otherwise unchanged.
+- New test:library 34 checks. Existing core37/provider34 pass. Browser QA /data/qzal-library-qa/check.mjs: curriculum isolation, metadata nondirty legacy, page checkpoints, opening notread, question curation/drafts,3mapped graded MCQs, written self-review, backup questions/progress/written/originalfile, reset preserves evidence,4widths,noAIcalls/errors. Existing core UI and AI Notes/Podcast/Quiz QA preserved.
+- Live preview: https://scene-years-boundaries-prince.trycloudflare.com/documents (temporary tunnel; check process5173). User gets source ZIP for this major upgrade, then next after5 small upgrades. No real API keys copied/exported. Remaining: full curriculum unit graphs/teacher-approved knowledge beyond8topics, shared DB/auth, teacher written grading, robust full-paper OCR/layout parser. No claim all-BCA intelligence or faculty approval.
+
+## Previous work
+
+# Latest: API-independent academic core, Phase1
+
+Latest verified preview: https://scene-years-boundaries-prince.trycloudflare.com/assessments (temporary tunnel). Latest source release: Q-Zal-AI-latest-project.zip. Regenerate after edits; no real keys or user backups included.
+
+User explicitly wants additions, not diminishing prior features. Existing UI/assistant preserved. Core modules src/lib/expert/{knowledge,questionBank,bankStore,grading,engine,retrieval}. 48 sample questions/8 DBMS-Java topics/9 rules; faculty review pending. Rules single forward-matching pass + priority conflict resolution, NOT trained ML/validated mastery.
+- Assessments defaults local-bank; optional AI-source preserved, generic fallback removed. Shared StudyQuiz grader stores responseEvidence (original option index, stable bank item/version/topic) and origin. Options/question sets shuffled; no duplicates/filler count.
+- Engine verifies current bank/version, recomputes correctness, dedups latest item and attempt ids. >=5 unique answers before gap diagnosis; >=2 distinct assessment ids for consistency; weak-prerequisite first; review3days. Manual mastered statuses do not inflate score; edited/retired items exclude old diagnostic evidence.
+- Dashboard four-stat/two-panel layout unchanged; Learning evidence replaces old manually-boosted mastery label. Mastery displays counts/traces/lessons/report export. TF-IDF top local-text material link; cosine similarity not confidence.
+- Local-admin QuestionBankEditor add/edit/review/retire; qzal-question-bank overlays; prototype NOT secure permissions. Workspace backup includes overlays/responseEvidence; legacy keyless ZIP remains valid.
+- Existing AI tabs/image/voice/settings/theming/onboarding remain. provider catalog still3(Gemini/Groq/OpenRouter). No new paid/provider usage. No database/auth/real roles claimed.
+- docs/ACADEMIC_CORE.md describes actual scope, SRS, architecture, rules, algorithms/tests/limitations; PHASE_2_DATABASE.sql is proposal, NOT applied. Hosted database/server auth/grading stillnextphase requires deployment decision.
+- npm run test:core:37 deterministic checks. npm run test:providers:34 mock checks. Browser QA /data/qzal-core-qa/ui.mjs bank-no-API grading/traces/dedup/curation/backup, preserved layout/AI builder and tabs/images/voice,4 widths; no page errors. Live-preview processes may stop on wake; check5173 before reuse.
+
+## Previous work (historical)
+
+# Latest: illustrated beginner onboarding + Mistral removal
+
+This supersedes the four-provider list below. Current catalog/order: Gemini → Groq → OpenRouter. Mistral config/env template/status cards/manual choices/fallback removed. Old selections reset to Auto. Legacy mistralKey storage name remains only for deletion; server never reads MISTRAL_API_KEY.
+
+- New protected /getting-started route: src/pages/GettingStarted.jsx; themed accessible SVG illustrations in components/GuidePicture.jsx; beginner-guide.css matches warm, borderless app.
+- Five paced steps: Welcome / My documents / AI chat / study tools / favorites-history-backup. Plain-language setup and privacy FAQ. No quota-consuming tutorial calls; only existing safe GET catalog status.
+- AuthPage redirects new sign-ins/signup/localadmin via lib/beginnerGuide.js: afterLoginPath. Existing signed-in sessions not forcibly redirected. Auth signIn/enterLocalAdmin return user for scoped route decision.
+- Progress qzal-beginner-guide-v1 keyed by id or normalized email, browser-local only. Next/back/step navigation resume; Skip/Finish stop automatic reappearance. Always reopen via sidebar bottom or ProfileMenu. Dashboard layout/metrics untouched.
+- QA /data/qzal-beginner-qa/check.mjs: first signup/admin entry, route protection, skip/relogin, completion, resume, sidebar/profile reopens,4 widths320–1440, reduced motion, illustrations,zero AI/transcription requests,3-provider list. Production build +34 mocked routing checks pass. Screenshot guide-desktop/mobile.
+- Live preview remains https://preparing-prospect-developmental-keen.trycloudflare.com/getting-started. No server credentials configured. No new ZIP for this ordinary update; last delivered ZIP precedes onboarding. User preference source ZIP after5 small updates or substantial upgrades.
+
+## Earlier migration notes (provider list superseded)
+
+# Latest priority: server-only multi-provider migration
+
+This section supersedes all older session-key/discovery/encrypted-key notes below.
+- Stack/layout preserved. Central IDs/defaults/capabilities: server/chatConfig.js.
+- Prior working gemini-2.5-flash-lite retained as an additional manual-compatible Gemini model (official pricing verified).
+- Server resolver: server/ai.js; Gemini/Groq adapters retained, OpenRouter/Mistral added.
+- ENV: GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY, MISTRAL_API_KEY. Optional OPENROUTER_SITE_URL, YOUTUBE_AUDIO_FALLBACK. Blank .env.example; never VITE_ secrets.
+- Browser context src/ai.jsx stores only qzal-chat-provider / qzal-chat-model. GET /api/models exposes safe catalog/configured booleans. No browser key fields or key headers. Legacy storage entries purged without reading values.
+- Auto short -> Groq; long/reason -> Gemini; pin wins; Auto temporary failures/missing keys follow configured order. Manual provider no fallback. Images only Gemini, compatible pins honored, no cross-provider image retry.
+- Gemini image inlineData: up to2 PNG/JPG/WebP,2MB each/3MB total; transient previews, no image bytes saved in history/backup. Replies keep resolution metadata.
+- server/media.js transcription Groq Whisper -> Gemini Flash on missing/429/outage. ChatVoice/StudyImport/mediaRequest send no keys/model credentials. YouTube captions/audio flow preserved; optional explicit audio fallback invokes server transcription.
+- api/* + Vite middleware share services; server/requestGuard.js basic same-origin/per-instance limits, not secure user authentication. Production needs real auth/distributed quotas. Existing local admin is prototype-only.
+- Settings uses components/ServerProviders.jsx status4cards. Normal workspace ZIP backups retain materials/history/favorites/fonts/preferences; encrypted key archives are refused. src/lib/portableAI.js and modelVerification.js removed. Old keyless ZIP compatibility preserved. Keys must be moved manually to server env.
+- README fully updated; npm run test:providers runs isolated mock tests with no real API usage. Additional UI/backup/media QA outside source at /data/qzal-provider-qa. Never print/read actual credentials or send them to chat.
+- Current model research official references in README; free eligibility is account limited, not billing guarantee. OpenRouter max_price prompt/completion0. Mistral Free mode required for included limits.
+
+## Delivery verification for this migration
+- Production build succeeds (existing bundle-size warning); 33 mocked server routing/error/image/transcription checks pass.
+- Browser QA: Provider/Model persistence/filtering, Markdown reply/provenance, image preview/limits/no persisted bytes,4 widths,4 server-status cards/no browser key inputs; keyless backup original-file/favorites/preferences roundtrip and audio/YouTube server routing all pass.
+- QA scripts/logs: /data/qzal-provider-qa. No live provider credentials or charges were tested. Preview catalog reports all four providers unconfigured; user must set server env manually.
+- Preview restored after task-pause process loss: https://preparing-prospect-developmental-keen.trycloudflare.com. Local5173 /data/qzal-provider-vite.log; tunnel /data/qzal-provider-tunnel2.log,HTTP2. Check processes before reuse across wakes.
+- Last source ZIP includes blank .env.example and tests/provider-routing.mjs; excludes dependencies/build/env secrets/user backups. README is authoritative; historical notes below are superseded.
+
+## Historical notes (may describe superseded behavior)
+
 # Q-Zal AI — Next AI Handoff
 
 ## Instruction to the next AI
@@ -351,3 +474,17 @@ These notes supersede earlier statements about the reader, backup format, and ZI
 - Removed speculative unused lamejs dependency; no MP3 endpoint.
 - QA: production build passes (existing bundle-size warning). Favorites roundtrip, renaming persistence, playback/paused seek, no audio API requests, both provider identity payloads, history/voice/source/encrypted backup regressions pass with isolated dummy keys and mocked voices. Workspace width checks at 320/390/510/768/1100/1440; no overflow and export/encrypted restore pass. No real keys, physical audio output or paid provider calls used.
 - Current temporary preview at packaging time: https://dogs-potatoes-sink-brake.trycloudflare.com (session-dependent tunnel; not permanent deployment). Source ZIP does not include browser data, credentials, dependencies or build output. Install using npm ci; run npm run dev -- --host 0.0.0.0. Workspace data requires the separate in-app export/import workflow.
+
+### Update 1 after the last delivered source ZIP: YouTube captions + renewed preview
+- Old Vite/cloudflared processes had stopped. Fresh Vite log `/data/qzal-youtube-fix-vite.log`; fresh tunnel log `/data/qzal-youtube-fix-tunnel.log`. Temporary preview: https://letting-scores-spare-pizza.trycloudflare.com. Different origin needs manual workspace backup restore; don't claim automatic data transfer.
+- New `server/youtube.js`, reexported by media.js, balances JSON player/track extraction, supports JSON3/XML/SRV3 with original-format retry, blocks arbitrary URL/redirect fetches, size-bounds responses, caps total workflow at20s and each fetch at8–10s. Actual public video LgT4MBGNXEY returned a bot/sign-in challenge during diagnosis; can't promise blocked captions become accessible.
+- New shared pure `src/lib/captionText.js` decodes entities and parses SRT/VTT cue text without executing HTML. StudyImport adds Import transcript (.txt/.md/.srt/.vtt,2MB,200kchars) and safe Open video action, clear fallback guidance. No paidAPIcall or video download added.
+- Shared browser opened fresh preview using test-only local-admin entry. No real credentials/keys/data inspected. Local isolated QA/parser mocks are in `/data/qzal-youtube-qa`.
+
+### Update 2 after latest ZIP: consistent motion + optional audio fallback
+- New `RouteMotion.jsx` and `motion-polish.css` provide pathname-only 300ms content entrances, cancellable/reduced-motion aware. Source-type body keyed fade280ms (parent form state retained), themed hoverwave/iconlift and260ms fills. Recorder decorative5bar recording animation and actual timer; no automatic upload on recordstop.
+- New `server/youtubeAudio.js` implements captions-first `youtubeImport(body,key,signal)`; optional `audioFallback:true` is explicit UI checkbox defaultOFF withGroqkey+quota warning. If captions fail, yt-dlp metadata/download of accessiblepublic/unlistednonlive<=10min, ffmpeg mono16kHz48kbpsMP3, discoveredGroqmodel, transcription, editabletextprovenance. No MP4 video step, no generated-audio/TTSdownloadfeature. CLIargsignoreconfig/no cookies, bounded outputs/times,<=25MBfiles,onejob/process,tempcleanup. Vercel fallbackdisabled/missingbinaryerror. Not guaranteed forYouTubebotblocking; existing localVoice note MP4/audio upload remains alternative.
+- API/Vite youtube route nowcalls youtubeImport; transcribe accepts optionalsignal, providerRequest mergescallerabortwithtimeout. Responseclose aborts download subprocesses/prevents laterSTT. Already sentproviderusage cannotbe undone. Caption-onlyclient sendsnoGroqkey;fallback150stimeout. Mainpreviewunchanged https://letting-scores-spare-pizza.trycloudflare.com.
+- `yt-dlp` and `ffmpeg` are external runtime dependencies; document installing them. They are not in sourceZIP and do not work on arbitrary static/serverlesshosts. Publicpreview localadmin is not secureauth; enforceproperauth/rates inproduction before exposing downloadworker.
+- Preview processes had stopped across task wakes; restarted current Vite `/data/qzal-audio-motion-vite.log` and cloudflared `/data/qzal-audio-motion-tunnel.log`. Current URL supersedes older references: https://fixes-comparison-subscriber-mailing.trycloudflare.com. Avoid changing it while healthy. Origin changes still require manual backup restore.
+- Actual supplied video's audio metadata fetch also failed with YOUTUBE_AUDIO_UNAVAILABLE; no real Groq transcription was invoked. Tested mocked extraction/conversion arguments/tempcleanup/duration/live/host limits, opt-in captions-first orchestration/cancellation/concurrency, UI source/route/recorder motion at4widths, reducedmotion, hover noAPIactions, and existing chat/reader regressions. Production build passes with existing bundle warning.

@@ -22,6 +22,7 @@ export function AuthProvider({ children }) {
         const next = { email, name };
         localStorage.setItem("qzal-user", JSON.stringify(next));
         setUser(next);
+        return next;
       },
       enterLocalAdmin() {
         if (!localAdminEnabled)
@@ -30,6 +31,7 @@ export function AuthProvider({ children }) {
         localStorage.setItem(ADMIN_PROFILE_KEY, JSON.stringify(next));
         localStorage.setItem("qzal-user", JSON.stringify(next));
         setUser(next);
+        return next;
       },
       updateProfile(changes) {
         const next = isLocalAdmin(user)

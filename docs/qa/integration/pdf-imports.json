@@ -1,0 +1,39 @@
+{
+  "passed": true,
+  "documents": [
+    {
+      "name": "Unit2",
+      "pages": 8,
+      "characters": 7258,
+      "drafts": 6,
+      "mcqDrafts": 0
+    },
+    {
+      "name": "Advance",
+      "pages": 30,
+      "characters": 47707,
+      "drafts": 36,
+      "mcqDrafts": 20
+    },
+    {
+      "name": "NPAssign",
+      "pages": 1,
+      "characters": 325,
+      "drafts": 2,
+      "mcqDrafts": 0
+    }
+  ],
+  "pageErrors": [],
+  "providerCalls": 0,
+  "scope": "Actual UI upload/extraction/draft creation/save/reload; drafts never automatically reviewed.",
+  "inetAddressQualityAnchors": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "4": true,
+    "5": true,
+    "6": true,
+    "7": true
+  },
+  "inetAddressTrailingPage8Blank": true
+}

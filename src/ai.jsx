@@ -1,120 +1,136 @@
-import { createContext, useContext, useMemo, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useMemo,
+  useCallback,
+} from "react";
 const AIContext = createContext(null);
-const defaults = {
-  provider: "gemini",
-  geminiKey: "",
-  groqKey: "",
-  geminiModel: "",
-  groqModel: "",
-  geminiModels: [],
-  groqModels: [],
-  groqAudioModels: [],
-  groqTranscriptionModel: "",
-  geminiModelsFetchedAt: 0,
-  groqModelsFetchedAt: 0,
-};
-function cleanModels(value) {
-  if (!Array.isArray(value)) return [];
-  return [
-    ...new Map(
-      value
-        .filter(
-          (m) => m && typeof m.id === "string" && /^[\w./-]{1,120}$/.test(m.id),
-        )
-        .map((m) => [
-          m.id,
-          {
-            id: m.id,
-            name: typeof m.name === "string" ? m.name : m.id,
-            ...(Number.isFinite(m.verifiedAt) && m.verifiedAt > 0
-              ? { verifiedAt: m.verifiedAt }
-              : {}),
-            ...(typeof m.checkError === "string"
-              ? { checkError: m.checkError.slice(0, 300) }
-              : {}),
-            ...(typeof m.checkCode === "string"
-              ? { checkCode: m.checkCode.slice(0, 60) }
-              : {}),
-          },
-        ]),
-    ).values(),
-  ];
-}
-function read() {
+function readChoice() {
   try {
-    const value = {
-      ...defaults,
-      ...JSON.parse(sessionStorage.getItem("qzal-ai-config")),
+    return {
+      provider: localStorage.getItem("qzal-chat-provider") || "auto",
+      model: localStorage.getItem("qzal-chat-model") || "auto",
     };
-    for (const provider of ["gemini", "groq"]) {
-      value[`${provider}Key`] =
-        typeof value[`${provider}Key`] === "string"
-          ? value[`${provider}Key`]
-          : "";
-      value[`${provider}Models`] = value[`${provider}Key`].trim()
-        ? cleanModels(value[`${provider}Models`])
-        : [];
-    }
-    value.groqAudioModels = value.groqKey.trim()
-      ? cleanModels(value.groqAudioModels)
-      : [];
-    return value;
   } catch {
-    return defaults;
+    return { provider: "auto", model: "auto" };
   }
 }
+// Delete prototype browser credentials without reading/transmitting their values.
+function purgeLegacyKeys() {
+  for (const store of [sessionStorage, localStorage]) {
+    for (const key of [
+      "qzal-ai-config",
+      "geminiKey",
+      "groqKey",
+      "openrouterKey",
+      "mistralKey",
+    ])
+      store.removeItem(key);
+  }
+  sessionStorage.removeItem("qzal-chat-model");
+}
 export function AIProvider({ children }) {
-  const [config, setState] = useState(read);
-  const setConfig = (next) =>
-    setState((current) => {
-      let value = {
-        ...current,
-        ...(typeof next === "function" ? next(current) : next),
-      };
-      for (const provider of ["gemini", "groq"]) {
-        const field = `${provider}Key`;
-        if (
-          !value[field]?.trim() ||
-          value[field]?.trim() !== current[field]?.trim()
-        ) {
-          value = {
-            ...value,
-            [`${provider}Models`]: [],
-            [`${provider}Model`]: "",
-            [`${provider}ModelsFetchedAt`]: 0,
-          };
-          if (provider === "groq") {
-            value.groqAudioModels = [];
-            value.groqTranscriptionModel = "";
-          }
-        }
-      }
-      try {
-        sessionStorage.setItem("qzal-ai-config", JSON.stringify(value));
-      } catch {
-        /* Configuration still works in memory. */
-      }
-      return value;
+  const [choice, setChoice] = useState(readChoice),
+    [catalog, setCatalog] = useState({
+      providers: [],
+      transcriptionAvailable: false,
+    }),
+    [catalogError, setCatalogError] = useState(""),
+    [loading, setLoading] = useState(true);
+  const refresh = useCallback(async () => {
+    try {
+      const r = await fetch("/api/models", {
+        cache: "no-store",
+        signal: AbortSignal.timeout(7000),
+      });
+      const data = await r.json();
+      if (!r.ok || !Array.isArray(data.providers))
+        throw new Error(data.error || "Provider status unavailable.");
+      setCatalog(data);
+      setCatalogError("");
+      return data;
+    } catch (e) {
+      setCatalogError(e.message);
+      return null;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+  useEffect(() => {
+    purgeLegacyKeys();
+    refresh();
+  }, [refresh]);
+  const setConfig = useCallback(
+    (next) =>
+      setChoice((current) => {
+        const patch = typeof next === "function" ? next(current) : next;
+        return {
+          provider: patch.provider ?? current.provider,
+          model: patch.model ?? current.model,
+        };
+      }),
+    [],
+  );
+  useEffect(() => {
+    try {
+      localStorage.setItem("qzal-chat-provider", choice.provider);
+      localStorage.setItem("qzal-chat-model", choice.model);
+    } catch {}
+  }, [choice]);
+  useEffect(() => {
+    if (!catalog.providers.length) return;
+    setChoice((c) => {
+      const p =
+        c.provider === "auto"
+          ? null
+          : catalog.providers.find((p) => p.id === c.provider);
+      const validProvider = c.provider === "auto" || p;
+      const model =
+        c.model === "auto" ||
+        catalog.providers.some(
+          (x) =>
+            (!p || x.id === p.id) && x.models.some((m) => m.id === c.model),
+        );
+      return validProvider && model ? c : { provider: "auto", model: "auto" };
     });
-  const provider = config.provider === "groq" ? "groq" : "gemini";
-  const activeKey = config[`${provider}Key`];
-  const activeModel = config[`${provider}Models`].some(
-    (m) => m.id === config[`${provider}Model`] && m.verifiedAt,
-  )
-    ? config[`${provider}Model`]
-    : "";
+  }, [catalog]);
+  const ready =
+    choice.provider === "auto"
+      ? catalog.providers.some((p) => p.configured)
+      : Boolean(
+          catalog.providers.find((p) => p.id === choice.provider)?.configured,
+        );
+  const config = {
+    ...choice,
+    catalog,
+    providers: catalog.providers,
+    transcriptionAvailable: catalog.transcriptionAvailable,
+  };
   return (
     <AIContext.Provider
       value={useMemo(
         () => ({
           config,
           setConfig,
-          activeKey,
-          activeModel,
-          clearKey: (provider) =>
-            setConfig((c) => ({ ...c, [`${provider}Key`]: "" })),
+          catalog,
+          refresh,
+          catalogError,
+          loading,
+          ready,
+          activeModel: choice.model,
         }),
-        [config, activeKey, activeModel],
+        [
+          config,
+          setConfig,
+          catalog,
+          refresh,
+          catalogError,
+          loading,
+          ready,
+          choice.model,
+        ],
       )}
     >
       {children}
@@ -122,117 +138,56 @@ export function AIProvider({ children }) {
   );
 }
 export const useAI = () => useContext(AIContext);
-export async function fetchModels({ provider, key, signal }) {
-  let response;
-  try {
-    response = await fetch("/api/models", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-qzal-ai-key": key.trim(),
-      },
-      body: JSON.stringify({ provider }),
-      signal: signal
-        ? AbortSignal.any([signal, AbortSignal.timeout(12000)])
-        : AbortSignal.timeout(12000),
-    });
-  } catch (error) {
-    if (error.name === "AbortError") throw error;
-    throw new Error(
-      "Could not fetch the provider’s model list. Check your connection and try again.",
-    );
-  }
-  let data;
-  try {
-    data = JSON.parse(await response.text());
-  } catch {
-    throw new Error(
-      `Model discovery returned a webpage (HTTP ${response.status}). This deployment must include /api/models.`,
-    );
-  }
-  if (!response.ok) {
-    const error = new Error(data.error || "Could not fetch models.");
-    error.code = data.code;
-    throw error;
-  }
-  if (!Array.isArray(data.models) || !Array.isArray(data.audioModels))
-    throw new Error("The model list was unreadable. Try again.");
-  return {
-    ...data,
-    models: cleanModels(data.models),
-    audioModels: cleanModels(data.audioModels),
-  };
-}
 export async function askAI({
-  provider,
-  model,
-  key,
+  provider = "auto",
+  model = "auto",
   messages,
+  images = [],
   signal,
   connectionTest = false,
+  detailed = false,
 }) {
-  if (!key?.trim()) throw new Error("Add an API key in Settings first.");
-  if (!model)
-    throw new Error(
-      "Test your API key in Settings to fetch and select a model first.",
-    );
   let response;
   try {
     response = await fetch("/api/ai", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-qzal-ai-key": key.trim(),
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         provider,
         model,
         messages,
+        ...(images.length ? { images } : {}),
         ...(connectionTest ? { purpose: "connection-test" } : {}),
       }),
       signal: signal
         ? AbortSignal.any([
             signal,
-            AbortSignal.timeout(connectionTest ? 12000 : 55000),
+            AbortSignal.timeout(connectionTest ? 12000 : 75000),
           ])
-        : AbortSignal.timeout(connectionTest ? 12000 : 55000),
+        : AbortSignal.timeout(connectionTest ? 12000 : 75000),
     });
-  } catch (error) {
-    if (error.name === "AbortError") throw error;
-    const failure = new Error(
-      error.name === "TimeoutError"
-        ? connectionTest
-          ? "This model did not respond within 12 seconds. Your key was not marked invalid."
-          : "The AI request timed out. Try again."
-        : "Could not reach the AI server. Check your connection and try again.",
+  } catch (e) {
+    if (e.name === "AbortError") throw e;
+    throw new Error(
+      e.name === "TimeoutError"
+        ? "The AI request timed out. Try again."
+        : "Could not reach the AI server.",
     );
-    failure.code =
-      error.name === "TimeoutError"
-        ? "PROVIDER_TIMEOUT"
-        : "PROVIDER_UNREACHABLE";
-    throw failure;
   }
-  const raw = await response.text();
   let data;
   try {
-    data = JSON.parse(raw);
+    data = await response.json();
   } catch {
     throw new Error(
-      response.status === 404 || response.ok
-        ? "The AI endpoint is missing or returned a webpage. This deployment must include /api/ai; a static-only host cannot run AI requests."
-        : `The AI server or preview tunnel returned a non-JSON response (HTTP ${response.status}). Try again or restart the preview server. This does not verify whether your key is valid.`,
+      "The AI endpoint did not return JSON. This host must run the server API routes.",
     );
   }
   if (!response.ok) {
-    const error = new Error(
-      data.error || `AI request failed (HTTP ${response.status}).`,
-    );
-    error.code = data.code;
-    throw error;
+    const e = new Error(data.error || "AI request failed.");
+    e.code = data.code;
+    throw e;
   }
   if (typeof data.text !== "string" || !data.text.trim())
-    throw new Error(
-      "The provider returned no answer. Choose another model and try again.",
-    );
-  return data.text;
+    throw new Error("The provider returned no answer.");
+  return detailed ? data : data.text;
 }

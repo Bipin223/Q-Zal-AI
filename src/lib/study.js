@@ -80,7 +80,15 @@ export function parseQuestions(text, count) {
 }
 export function downloadText(text, title, extension = "md") {
   const url = URL.createObjectURL(
-    new Blob([text], { type: "text/plain;charset=utf-8" }),
+    new Blob([text], {
+      type:
+        ({
+          html: "text/html",
+          json: "application/json",
+          csv: "text/csv",
+          md: "text/markdown",
+        }[extension] || "text/plain") + ";charset=utf-8",
+    }),
   );
   const a = document.createElement("a");
   a.href = url;

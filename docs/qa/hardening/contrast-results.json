@@ -1,0 +1,55 @@
+{
+  "scope": "Caffeine theme token pairs only; not a full WCAG or screen-reader audit",
+  "rows": [
+    {
+      "mode": "light",
+      "label": "Body text",
+      "ratio": 13.94646116931829
+    },
+    {
+      "mode": "light",
+      "label": "Muted text",
+      "ratio": 5.8227872114462516
+    },
+    {
+      "mode": "light",
+      "label": "Primary label",
+      "ratio": 8.091207616759048
+    },
+    {
+      "mode": "light",
+      "label": "Button gradient start",
+      "ratio": 8.091207616759048
+    },
+    {
+      "mode": "light",
+      "label": "Button gradient end",
+      "ratio": 5.968793625737576
+    },
+    {
+      "mode": "dark",
+      "label": "Body text",
+      "ratio": 15.922337810112923
+    },
+    {
+      "mode": "dark",
+      "label": "Muted text",
+      "ratio": 8.456608128352093
+    },
+    {
+      "mode": "dark",
+      "label": "Primary label",
+      "ratio": 12.428827579702206
+    },
+    {
+      "mode": "dark",
+      "label": "Button gradient start",
+      "ratio": 8.579058622276227
+    },
+    {
+      "mode": "dark",
+      "label": "Button gradient end",
+      "ratio": 12.428827579702206
+    }
+  ]
+}

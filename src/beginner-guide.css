@@ -1,0 +1,442 @@
+.beginner-guide .unified-content {
+  max-width: 1400px;
+}
+.guide-skip,
+.guide-back,
+.guide-try {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    background 220ms ease,
+    color 220ms ease,
+    transform 220ms ease;
+}
+.guide-skip svg,
+.guide-back svg,
+.guide-try svg {
+  width: 17px;
+  height: 17px;
+}
+.guide-skip:hover,
+.guide-back:hover:not(:disabled),
+.guide-try:hover {
+  color: var(--primary);
+  background: var(--surface-2);
+  transform: translateY(-1px);
+}
+.guide-back:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.guide-steps {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 28px 0 30px;
+}
+.guide-steps button {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  padding: 12px;
+  border-radius: 16px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 240ms ease,
+    color 240ms ease,
+    transform 240ms ease;
+}
+.guide-steps button > span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  background: var(--surface-2);
+}
+.guide-steps svg {
+  width: 17px;
+  height: 17px;
+  transition: transform 240ms ease;
+}
+.guide-steps b {
+  font-size: 12px;
+  font-weight: 500;
+}
+.guide-steps small {
+  margin-left: auto;
+  font-size: 10px;
+  opacity: 0.7;
+}
+.guide-steps button:hover {
+  background: color-mix(in srgb, var(--primary) 6%, transparent);
+  color: var(--primary);
+}
+.guide-steps button:hover svg {
+  transform: translateY(-2px) rotate(-5deg);
+}
+.guide-steps button[aria-current="step"] {
+  background: var(--surface-2);
+  color: var(--primary);
+}
+.guide-steps button[aria-current="step"] > span {
+  background: var(--surface);
+}
+.guide-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: 32px;
+  align-items: center;
+  animation: guide-step-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  min-width: 0;
+}
+.guide-copy {
+  min-width: 0;
+}
+.guide-eyebrow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  margin: 0 0 13px;
+}
+.guide-eyebrow svg {
+  width: 16px;
+  height: 16px;
+}
+.guide-copy h2 {
+  font-size: clamp(24px, 2.3vw, 34px);
+  line-height: 1.28;
+  letter-spacing: -0.035em;
+  margin: 0 0 14px;
+}
+.guide-intro {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--muted);
+  margin: 0 0 24px;
+  max-width: 580px;
+}
+.guide-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 18px;
+}
+.guide-checklist li {
+  display: flex;
+  gap: 13px;
+  align-items: flex-start;
+}
+.guide-checklist li > span {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--primary);
+  font-size: 11px;
+}
+.guide-checklist h3 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+.guide-checklist p,
+.guide-tip p,
+.guide-availability p {
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--muted);
+  margin: 0;
+}
+.guide-tip {
+  display: flex;
+  gap: 10px;
+  margin: 24px 0 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--primary) 5%, var(--surface));
+}
+.guide-tip > svg,
+.guide-availability > svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--primary);
+}
+.guide-try {
+  margin: 12px 0 0;
+  color: var(--primary);
+  font-weight: 500;
+}
+.guide-availability {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+.guide-availability b {
+  font-size: 12px;
+}
+.guide-availability a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--primary);
+  font-size: 12px;
+  margin-top: 8px;
+}
+.guide-availability a svg {
+  width: 14px;
+  height: 14px;
+}
+.guide-picture {
+  margin: 0;
+  min-width: 0;
+  text-align: center;
+}
+.guide-picture > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 390px;
+}
+.guide-picture figcaption {
+  font-size: 10px;
+  color: var(--muted);
+  line-height: 1.7;
+  padding: 0 10px;
+}
+.guide-svg-title {
+  font-family: var(--font-heading, inherit);
+  font-size: 19px;
+  font-weight: 600;
+  fill: var(--text);
+}
+.guide-svg-label {
+  font-family: var(--font-interface, inherit);
+  font-size: 13px;
+  fill: var(--text);
+  font-weight: 500;
+}
+.guide-svg-caption {
+  font-family: var(--font-interface, inherit);
+  font-size: 13px;
+  fill: var(--muted);
+}
+.guide-picture-card {
+  animation: guide-step-in 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.guide-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 32px;
+  padding-top: 20px;
+  position: relative;
+}
+.guide-footer::before {
+  content: "";
+  height: 1px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--muted) 17%, transparent),
+    transparent
+  );
+}
+.guide-footer > span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.guide-footer .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 120px;
+  justify-content: center;
+  border-radius: 13px;
+}
+.guide-footer .btn svg {
+  width: 17px;
+  height: 17px;
+}
+.guide-help {
+  margin: 28px 0 0;
+  color: var(--muted);
+  max-width: 800px;
+}
+.guide-help summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 0;
+  font-size: 12px;
+  list-style: none;
+}
+.guide-help summary svg {
+  width: 17px;
+  height: 17px;
+}
+.guide-help h3 {
+  font-size: 13px;
+  color: var(--text);
+  margin: 18px 0 6px;
+}
+.guide-help p {
+  font-size: 12px;
+  line-height: 1.8;
+  margin: 0;
+}
+@keyframes guide-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 1100px) {
+  .guide-stage {
+    gap: 18px;
+  }
+  .guide-steps {
+    gap: 4px;
+  }
+  .guide-steps button {
+    padding: 10px 8px;
+    gap: 6px;
+  }
+  .guide-steps small {
+    display: none;
+  }
+  .guide-steps b {
+    font-size: 11px;
+  }
+}
+@media (max-width: 800px) {
+  .guide-stage {
+    grid-template-columns: 1fr;
+  }
+  .guide-picture {
+    grid-row: 1;
+  }
+  .guide-picture > svg {
+    max-height: 245px;
+  }
+  .guide-steps {
+    margin: 16px 0 22px;
+    justify-content: space-between;
+  }
+  .guide-steps button {
+    flex-direction: column;
+    gap: 6px;
+    padding: 9px 4px;
+  }
+  .guide-steps b {
+    font-size: 9px;
+  }
+  .guide-stage {
+    gap: 24px;
+  }
+  .guide-copy h2 {
+    font-size: 26px;
+  }
+  .guide-checklist p,
+  .guide-tip p,
+  .guide-intro {
+    font-size: 13px;
+  }
+  .beginner-guide .page-heading {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .guide-skip {
+    font-size: 12px;
+    padding: 8px 0;
+  }
+}
+@media (max-width: 380px) {
+  .guide-steps b {
+    font-size: 8px;
+  }
+  .guide-steps > button {
+    padding: 8px 2px;
+  }
+  .guide-copy h2 {
+    font-size: 24px;
+  }
+  .guide-footer .btn {
+    min-width: 110px;
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guide-stage,
+  .guide-picture-card {
+    animation: none;
+  }
+  .guide-steps button,
+  .guide-steps svg,
+  .guide-skip,
+  .guide-back,
+  .guide-try {
+    transition: none;
+    transform: none;
+  }
+}
+
+.guide-copy h2 {
+  scroll-margin-top: 110px;
+}
+
+.guide-footer {
+  background: transparent;
+  padding: 20px 0 0;
+  border: 0;
+}
+@media (max-width: 800px) {
+  .guide-steps {
+    align-items: stretch;
+  }
+  .guide-steps b {
+    min-height: 26px;
+    display: grid;
+    place-items: center;
+    text-align: center;
+  }
+  .guide-picture > svg {
+    max-height: 200px;
+  }
+}

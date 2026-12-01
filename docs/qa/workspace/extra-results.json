@@ -1,0 +1,28 @@
+{
+  "passed": [
+    "Explicit Add-to-folder places real PDF in selected sixth-semester chapter",
+    "Folder placement never approves questions",
+    "Uploaded PDF appears in chapter alongside prepared files",
+    "Real workspace backup restores explicit chapter checkpoint",
+    "Mobile semester menu uses card grid",
+    "Semester card menu fits mobile viewport",
+    "Escape closes selector",
+    "Card semester selection works with keyboard",
+    "Dark mode preserves compact workspace",
+    "Reduced motion disables folder entry animation",
+    "assistant has icon-led heading",
+    "assistant fits mobile",
+    "assessments has icon-led heading",
+    "assessments fits mobile",
+    "mastery has icon-led heading",
+    "mastery fits mobile",
+    "mistakes has icon-led heading",
+    "mistakes fits mobile",
+    "settings has icon-led heading",
+    "settings fits mobile",
+    "Injected catalog failure offers retry without losing saved library",
+    "No browser errors"
+  ],
+  "errors": [],
+  "faultInjection": "Deliberate catalog fetch abort only; not a real server outage"
+}

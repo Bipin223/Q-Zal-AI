@@ -1,0 +1,31 @@
+{
+  "passed": [
+    "All resource groups collapsed on initial load",
+    "Resources remain available in collapsed groups",
+    "Notes expands on click",
+    "More notes accessible inside expanded group",
+    "Notes collapses with keyboard",
+    "Add menu uses icon cards rather than native grey rows",
+    "All six existing import routes retained",
+    "Desktop import is compact and inside workspace",
+    "Empty PDF dialog hides unnecessary text editor",
+    "Cannot save before valid source text exists",
+    "Text source saves through existing shared importer",
+    "Groups return collapsed on reload",
+    "Saved flattened text has real heading elements",
+    "Saved flattened text has explicit numbered point",
+    "Raw view retains flattened original text",
+    "Mobile Add popover stays within viewport",
+    "Mobile dialog stays inside viewport",
+    "Invalid file produces visible error without enabling save",
+    "Escape closes idle import without clearing resources",
+    "Mobile resource groups expand",
+    "Mobile document has no horizontal overflow",
+    "Import fits 320px layout",
+    "Import fits 768px layout",
+    "No browser runtime errors"
+  ],
+  "errors": [],
+  "liveProvidersTested": false,
+  "fixture": "Text notes created only in disposable browser profile"
+}

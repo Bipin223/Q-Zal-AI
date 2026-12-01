@@ -1,0 +1,561 @@
+/* Refinement layer: compact hierarchy, meaningful motion, preserved theme tokens. */
+.workflow-section {
+  margin: 26px 0;
+}
+.workflow-section h2,
+.home-recent h2 {
+  font-size: 16px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.workflow-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.workflow-steps > a,
+.recent-material {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  border-radius: 14px;
+  background: var(--surface);
+  padding: 18px 14px;
+}
+.workflow-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 12px;
+  color: var(--primary);
+  background: var(--surface-2);
+}
+.workflow-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.workflow-icon > small {
+  position: absolute;
+  top: -6px;
+  right: -5px;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  background: var(--primary);
+  color: var(--on-primary, var(--surface));
+  font-size: 10px;
+}
+.workflow-steps a > span:nth-child(2),
+.recent-material > span:nth-child(2) {
+  min-width: 0;
+  flex: 1;
+}
+.workflow-steps b,
+.recent-material b {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.workflow-steps a > span > small,
+.recent-material small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+  margin-top: 3px;
+}
+.workflow-steps a > svg,
+.recent-material > svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.home-recent {
+  padding: 20px;
+}
+.home-recent .list-title svg {
+  width: 18px;
+  height: 18px;
+}
+.recent-material {
+  padding: 12px 0;
+  border-radius: 8px;
+}
+.recent-material + .recent-material {
+  border-top: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+}
+.home-footer-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.home-footer-links .flow-link {
+  font-size: 12px;
+}
+.home-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.home-kicker svg {
+  width: 16px;
+  height: 16px;
+}
+.learner-home .home-next-step {
+  padding: clamp(22px, 3vw, 32px);
+}
+.learner-home .home-next-step h2 {
+  font-size: clamp(21px, 2.5vw, 26px);
+}
+.unified-content .page-heading h1 {
+  font-size: clamp(22px, 2.5vw, 28px);
+  line-height: 1.3;
+}
+.learner-progress .progress-at-a-glance {
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 18px 20px;
+  margin: 16px 0 22px;
+  gap: 22px;
+}
+.evidence-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin: 16px 0;
+  padding: 20px;
+}
+.evidence-mark {
+  background: var(--surface-2);
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  flex: 0 0 42px;
+}
+.evidence-mark svg {
+  width: 22px;
+  height: 22px;
+}
+.evidence-summary > div:first-of-type {
+  flex: 1;
+  min-width: 0;
+}
+.evidence-summary h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.evidence-summary p,
+.evidence-policy {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin: 6px 0;
+}
+.evidence-policy summary {
+  cursor: pointer;
+  min-height: 32px;
+  padding: 4px 0;
+}
+.evidence-quiz {
+  min-width: 120px;
+}
+.evidence-quiz b {
+  display: block;
+  font-size: 22px;
+}
+.evidence-quiz small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  max-width: 190px;
+}
+.learner-progress .expert-panel {
+  margin: 16px 0;
+}
+.learner-progress .expert-panel .core-note {
+  font-size: 12px;
+}
+.source-library .document-list {
+  padding: 8px;
+  background: var(--surface);
+  border-radius: 16px;
+}
+.source-library .document-card {
+  border: 0;
+  border-radius: 12px;
+  margin: 4px 0;
+}
+.source-library .document-card.selected {
+  box-shadow: inset 3px 0 var(--primary);
+}
+.source-library .document-open {
+  padding: 14px 10px;
+  flex: 1 1 auto;
+  width: auto;
+  gap: 10px;
+}
+.source-library .document-open strong {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.source-library .document-open small {
+  font-size: 11px;
+  line-height: 1.55;
+}
+.source-library .document-type {
+  width: 34px;
+  height: 38px;
+  font-size: 9px;
+}
+.source-library .document-delete {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  margin: 0 2px 0 0;
+  align-self: flex-start;
+}
+.source-library .document-open .material-word-count {
+  font-size: 10px;
+  opacity: 0.85;
+}
+.source-library .library-reading-queue > .reading-next {
+  margin: 0 0 16px;
+}
+.source-library .library-reading-queue .reading-next h3 {
+  font-size: 14px;
+}
+.source-library .viewer-head h2 {
+  font-size: 18px;
+  line-height: 1.45;
+}
+.practice-scope p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.assessment-builder > h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.assessment-builder > h2 svg {
+  width: 21px;
+  height: 21px;
+}
+.assessment-builder .practice-scope,
+.assessment-builder .practice-title {
+  margin: 10px 0;
+}
+.assessment-builder .learner-details > summary {
+  font-size: 12px;
+  min-height: 40px;
+}
+.assessment-builder > small {
+  font-size: 11px;
+  line-height: 1.6;
+}
+.provider-auto-control {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.provider-auto-control small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.server-provider h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.provider-symbol {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: var(--surface-2);
+  border-radius: 10px;
+  color: var(--primary);
+}
+.provider-symbol svg {
+  width: 18px;
+  height: 18px;
+}
+.provider-capabilities {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 8px 0 12px;
+}
+.provider-key-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+.provider-key-hint .flow-link {
+  font-size: 11px;
+}
+.provider-key-hint .flow-link svg {
+  width: 13px;
+  height: 13px;
+}
+.provider-test-actions button {
+  min-height: 44px;
+}
+.provider-test-actions button[aria-pressed="true"],
+.provider-auto-control button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+@keyframes qzal-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workflow-steps > a {
+    animation: qzal-reveal 420ms var(--motion-ease) both;
+  }
+  .workflow-steps > a:nth-child(2) {
+    animation-delay: 50ms;
+  }
+  .workflow-steps > a:nth-child(3) {
+    animation-delay: 100ms;
+  }
+  .workflow-steps > a:nth-child(4) {
+    animation-delay: 150ms;
+  }
+  .workflow-steps > a,
+  .recent-material,
+  .provider-symbol,
+  .workflow-icon svg {
+    transition:
+      transform 260ms var(--motion-ease),
+      background 240ms ease,
+      box-shadow 260ms ease;
+  }
+  .learner-details[open] > :not(summary),
+  .evidence-policy[open] > p {
+    animation: qzal-reveal 260ms var(--motion-ease) both;
+  }
+  .topic-bar i {
+    transition: width 600ms var(--motion-ease);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .workflow-steps > a:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-sm);
+    background: var(--surface-2);
+  }
+  .workflow-steps > a:hover .workflow-icon svg {
+    transform: rotate(-5deg) scale(1.08);
+  }
+  .recent-material:hover {
+    background: var(--surface-2);
+  }
+  .server-provider:hover .provider-symbol {
+    transform: rotate(-4deg);
+  }
+  .home-step-actions .btn:hover > svg:last-child {
+    transform: translateX(3px);
+  }
+  .home-step-actions .btn > svg {
+    transition: transform 240ms var(--motion-ease);
+  }
+}
+.workflow-steps > a:focus-visible,
+.recent-material:focus-visible,
+.evidence-policy summary:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+@media (max-width: 1100px) {
+  .workflow-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .workflow-section {
+    margin: 22px 0;
+  }
+  .workflow-steps {
+    gap: 8px;
+  }
+  .workflow-steps > a {
+    padding: 14px 12px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .workflow-steps > a > svg {
+    display: none;
+  }
+  .workflow-steps a > span:nth-child(2) {
+    flex: 1 1 70px;
+  }
+  .workflow-steps a > span > small {
+    font-size: 10px;
+  }
+  .workflow-icon {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+    border-radius: 10px;
+  }
+  .workflow-steps b {
+    font-size: 13px;
+  }
+  .home-recent {
+    padding: 16px;
+  }
+  .evidence-summary {
+    flex-wrap: wrap;
+    padding: 16px;
+    gap: 10px;
+  }
+  .evidence-summary > div:first-of-type {
+    flex: 1 1 calc(100% - 56px);
+  }
+  .evidence-quiz {
+    width: 100%;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .evidence-quiz small {
+    max-width: none;
+  }
+  .learner-progress .progress-at-a-glance {
+    gap: 12px;
+    padding: 16px;
+  }
+  .learner-progress .progress-at-a-glance b {
+    font-size: 20px;
+  }
+  .source-library .document-list {
+    max-height: 300px;
+  }
+  .source-library .material-add-row {
+    gap: 8px;
+  }
+  .source-library .material-add-row > span {
+    font-size: 11px;
+  }
+  .source-library .viewer-head h2 {
+    font-size: 17px;
+  }
+  .server-provider header {
+    flex-wrap: wrap;
+  }
+  .ai-section .privacy-note {
+    font-size: 10px;
+  }
+}
+/* Correct older global selectors that made secondary labels oversized or clipped. */
+.unified-shell .unified-content .page-heading p {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.unified-shell .unified-content .workflow-steps a > span > small,
+.unified-shell .unified-content .recent-material small {
+  font-size: 11px;
+}
+.unified-shell .unified-content .workflow-steps a .workflow-icon > small {
+  color: var(--on-primary);
+  font-size: 10px;
+  line-height: 1;
+  margin: 0;
+}
+.unified-shell .unified-content .provider-capabilities,
+.unified-shell .unified-content .evidence-summary p,
+.unified-shell .unified-content .practice-scope p {
+  font-size: 12px;
+}
+.unified-shell .unified-content .home-recent .list-title a {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.unified-shell .unified-content .progress-at-a-glance span {
+  font-size: 12px;
+}
+.unified-shell .sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+.home-activity .chart-card {
+  height: 118px;
+}
+@media (max-width: 600px) {
+  .learner-progress .progress-at-a-glance {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+  }
+  .learner-progress .progress-at-a-glance > a {
+    grid-column: 1/-1;
+    margin: 2px 0 0;
+  }
+  .learner-progress .progress-at-a-glance b {
+    white-space: nowrap;
+  }
+  .unified-shell .unified-content .progress-at-a-glance span {
+    font-size: 11px;
+    line-height: 1.6;
+    display: block;
+  }
+  .unified-shell .unified-content .session-budget label {
+    font-size: 12px;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .session-budget .glass-select {
+    flex: 1;
+    min-width: 130px;
+  }
+  .unified-shell .unified-content .home-recent .list-title h2 {
+    font-size: 15px;
+  }
+}
+
+.unified-shell .unified-content .workflow-steps a .workflow-icon > small {
+  display: grid;
+  place-items: center;
+}
+@media (max-width: 1000px) {
+  .source-library .document-list {
+    align-content: start;
+    grid-auto-rows: min-content;
+  }
+}

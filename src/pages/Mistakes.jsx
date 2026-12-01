@@ -34,10 +34,7 @@ export default function Mistakes() {
   }
   const shown = items.filter((m) => filter === "all" || m.status === filter);
   return (
-    <AppShell
-      title="Mistake notebook"
-      subtitle="Turn incorrect answers into deliberate revision"
-    >
+    <AppShell title="Revision" subtitle="">
       <section className="mistake-toolbar">
         <div>
           {["all", "review", "revising", "mastered"].map((x) => (
@@ -92,10 +89,10 @@ export default function Mistakes() {
                   <p>{m.correctAnswer}</p>
                 </div>
               </div>
-              <div className="explanation">
-                <b>Why</b>
+              <details className="explanation">
+                <summary>Why?</summary>
                 <p>{m.explanation}</p>
-              </div>
+              </details>
               <label>
                 Revision note
                 <textarea

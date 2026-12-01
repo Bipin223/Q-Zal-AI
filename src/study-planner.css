@@ -1,0 +1,301 @@
+.study-planner {
+  margin: 20px 0;
+  padding: 23px;
+  border: 0 !important;
+}
+.study-planner .list-title h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 19px;
+}
+.study-planner svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.study-planner .list-title > small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.planner-controls {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+.planner-controls > .glass-select {
+  flex: 1 1 230px;
+  min-width: 0;
+  max-width: 380px;
+}
+.planner-tabs {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.planner-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 10px 12px;
+  transition:
+    background 220ms ease,
+    color 220ms ease,
+    transform 220ms ease;
+}
+.planner-tabs button:hover,
+.planner-tabs button[aria-pressed="true"] {
+  background: var(--surface-2);
+  color: var(--primary);
+}
+.planner-tabs button:hover svg {
+  transform: translateY(-1px);
+}
+.planner-tabs svg {
+  transition: transform 220ms ease;
+}
+.session-budget {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+.session-budget label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.session-budget .glass-select {
+  width: 145px;
+}
+.session-budget > small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.planner-next-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 12px;
+}
+.planner-step {
+  padding: 20px;
+  border-radius: 18px;
+  background: var(--surface-2);
+  min-width: 0;
+}
+.planner-step > small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.planner-step h3 {
+  font-size: 17px;
+  margin: 12px 0;
+}
+.planner-step > b {
+  font-size: 12px;
+  color: var(--primary);
+}
+.planner-step p {
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.planner-step details {
+  font-size: 11px;
+  line-height: 1.8;
+}
+.planner-step summary,
+.planner-review-note summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+}
+.planner-step details strong {
+  display: block;
+  margin-top: 12px;
+}
+.planner-caution {
+  display: block;
+  margin-top: 14px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.syllabus-path {
+  margin-top: 20px;
+  display: grid;
+  gap: 10px;
+}
+.syllabus-path > details {
+  background: var(--surface-2);
+  border-radius: 16px;
+  padding: 15px;
+}
+.syllabus-path summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+.syllabus-path summary > span {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--primary);
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.syllabus-path summary > b {
+  font-size: 13px;
+}
+.syllabus-path summary > small {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+.syllabus-path p {
+  line-height: 1.8;
+  font-size: 12px;
+  color: var(--muted);
+}
+.syllabus-path article {
+  padding: 14px 0;
+}
+.syllabus-path article h3 {
+  font-size: 14px;
+}
+.syllabus-path article small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.syllabus-path .flow-link {
+  display: flex;
+  max-width: max-content;
+  margin-top: 10px;
+}
+.paper-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.paper-summary b {
+  color: var(--primary);
+}
+.paper-analysis-table {
+  overflow: auto;
+  margin: 20px 0;
+  max-height: 520px;
+}
+.paper-analysis-table table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 560px;
+  font-size: 12px;
+}
+.paper-analysis-table th,
+.paper-analysis-table td {
+  text-align: left;
+  padding: 13px 10px;
+  vertical-align: top;
+}
+.paper-analysis-table th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.paper-analysis-table tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+}
+.paper-analysis-table details {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 9px;
+}
+.paper-analysis-table summary {
+  cursor: pointer;
+}
+.paper-analysis-table a {
+  display: block;
+  color: var(--primary);
+  padding: 5px 0;
+}
+.report-opt-in {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 18px 0;
+}
+.report-opt-in input {
+  accent-color: var(--primary);
+  width: 16px;
+  height: 16px;
+}
+.report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.planner-review-note {
+  margin-top: 20px;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+.planner-review-note p {
+  max-width: 800px;
+}
+.study-planner .study-muted {
+  font-size: 12px;
+  line-height: 1.8;
+}
+@media (max-width: 600px) {
+  .study-planner {
+    padding: 16px;
+  }
+  .planner-tabs {
+    gap: 3px;
+  }
+  .planner-tabs button {
+    font-size: 10px;
+    padding: 10px 7px;
+  }
+  .planner-controls > .glass-select {
+    max-width: none;
+  }
+  .session-budget {
+    gap: 10px;
+  }
+  .syllabus-path summary > small {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .planner-tabs button,
+  .planner-tabs svg {
+    transition: none;
+    transform: none !important;
+  }
+}

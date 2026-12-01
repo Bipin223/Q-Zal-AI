@@ -1,0 +1,17 @@
+{
+  "localChecks": {
+    "core": 38,
+    "library": 34,
+    "planner": 48,
+    "demo": 20,
+    "integration": 27
+  },
+  "localTotal": 167,
+  "mockedProviderChecks": 34,
+  "automatedTotal": 201,
+  "buildPassed": true,
+  "buildWarning": "Existing bundle chunk exceeds 500 kB",
+  "notLiveAPITests": true,
+  "knowledgeVersion": "1.2.0",
+  "policyVersion": "1.1.0"
+}

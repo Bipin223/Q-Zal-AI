@@ -1,0 +1,38 @@
+{
+  "counts": {
+    "total": 96,
+    "sample": 96,
+    "draft": 0,
+    "reviewed": 0,
+    "retired": 0
+  },
+  "byTopic": {
+    "dbms.keys": 6,
+    "dbms.normalization": 6,
+    "dbms.joins": 6,
+    "dbms.transactions": 6,
+    "java.oop": 6,
+    "java.inheritance": 6,
+    "java.exceptions": 6,
+    "java.collections": 6,
+    "dbms.fundamentals": 6,
+    "dbms.design": 6,
+    "dbms.algebra": 6,
+    "dbms.ddl": 6,
+    "dbms.queries": 6,
+    "dbms.procedures": 6,
+    "dbms.security": 6,
+    "dbms.concurrency": 6
+  },
+  "answerCounts": [
+    93,
+    3,
+    0,
+    0
+  ],
+  "errors": [],
+  "warnings": [
+    "Stored answer positions are concentrated; practice shuffles options, but content still needs academic review."
+  ],
+  "academicApproval": false
+}

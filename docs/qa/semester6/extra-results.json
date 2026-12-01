@@ -1,0 +1,15 @@
+{
+  "passed": [
+    "Large resource part two starts at its physical source page",
+    "Unsaved source edits lock catalog navigation",
+    "Reopening catalog resource preserves user edits",
+    "Workspace backup restores prepared-file reference and source edits",
+    "New canonical source-evidence schema survives real backup serialization",
+    "Reduced-motion pack animation is disabled",
+    "Catalog remains within mobile viewport in dark appearance",
+    "Injected catalog network failure has a visible recovery message",
+    "No uncaught browser errors"
+  ],
+  "errors": [],
+  "failureInjection": "Catalog fetch deliberately aborted; not a real server outage"
+}

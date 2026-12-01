@@ -1,0 +1,174 @@
+.server-provider-guide {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin: 0 0 16px;
+  grid-column: 1/-1;
+}
+.server-provider-guide p {
+  flex: 1;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.server-provider-guide .flow-control {
+  flex-shrink: 0;
+}
+.server-provider header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.server-provider h3 {
+  font-size: 16px;
+  margin: 0;
+}
+.server-provider header span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+}
+.server-provider .configured {
+  color: var(--primary);
+}
+.server-provider code {
+  font-size: 11px;
+  display: block;
+  color: var(--muted);
+  margin-top: 12px;
+}
+.server-provider p {
+  font-size: 13px;
+  line-height: 1.7;
+}
+.server-provider small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-bottom: 12px;
+}
+.server-provider .flow-control svg {
+  width: 15px;
+}
+.server-provider .flow-control {
+  min-height: 36px;
+}
+.reply-resolution {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  font-size: 11px;
+  color: var(--muted);
+  margin: 10px 0 3px;
+}
+.reply-resolution small {
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+.chat-attachment-note {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin: 8px 0;
+}
+.chat-image-drafts {
+  grid-column: 1/-1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.chat-image-drafts > div {
+  position: relative;
+  width: 90px;
+  height: 68px;
+  border-radius: 12px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.chat-image-drafts img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.chat-image-drafts .study-icon {
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  width: 24px;
+  min-height: 24px;
+  padding: 4px;
+  background: var(--surface);
+  border-radius: 50%;
+  color: var(--text);
+}
+.chat-image-drafts small {
+  font-size: 10px;
+  color: var(--muted);
+  flex: 1;
+  min-width: 100px;
+}
+.chat-image-disabled {
+  grid-column: 1/-1;
+  font-size: 10px;
+  color: var(--muted);
+}
+.chat-send-controls .chat-image-attach {
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  border-radius: 50%;
+  background: transparent;
+  padding: 8px;
+}
+.chat-image-attach:disabled {
+  opacity: 0.4;
+}
+.chat-image-attach:hover:not(:disabled) {
+  background: var(--surface);
+  color: var(--primary);
+}
+@media (max-width: 600px) {
+  .server-provider-guide {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .study-workspace .assistant-controls > .control-provider.control-open {
+    top: 66px;
+  }
+  .study-workspace .assistant-controls > .control-model.control-open {
+    top: 132px;
+  }
+  .study-workspace .assistant-controls > .control-style.control-open {
+    top: 198px;
+  }
+  .chat-send-controls .chat-image-attach {
+    width: 30px;
+    height: 32px;
+    min-height: 32px;
+    padding: 6px;
+  }
+  .study-workspace .study-composer .chat-voice-start {
+    width: 32px;
+  }
+  .chat-image-drafts > div {
+    width: 72px;
+    height: 58px;
+  }
+}
+/* Keep quiet rail controls full-width at compact desktop sizes as well. */
+.assistant-controls > .study-field > .glass-select {
+  width: 100%;
+  align-self: stretch;
+}
+.assistant-controls > .study-field > .glass-select > .glass-select-trigger {
+  width: 100%;
+  flex: 1;
+}

@@ -1,0 +1,181 @@
+.semester-pack {
+  margin: 1rem 0;
+  min-width: 0;
+  overflow: hidden;
+}
+.pack-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  padding: 4px;
+  cursor: pointer;
+}
+.pack-heading > span {
+  flex: 1;
+  min-width: 0;
+}
+.pack-heading small {
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.8;
+  margin-top: 4px;
+}
+.pack-heading > svg {
+  flex-shrink: 0;
+  transition: transform 0.2s;
+}
+.pack-heading .rotated {
+  transform: rotate(180deg);
+}
+.pack-body {
+  padding-top: 16px;
+}
+.pack-toolbar {
+  display: flex;
+  gap: 12px;
+  margin: 16px 0;
+  flex-wrap: wrap;
+}
+.pack-toolbar > * {
+  flex: 1;
+  min-width: 180px;
+}
+.pack-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--bg-secondary, rgba(128, 100, 80, 0.07));
+}
+.pack-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.pack-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.pack-card {
+  min-width: 0;
+  border: 1px solid rgba(130, 105, 90, 0.18);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  animation: pack-in 0.24s ease both;
+}
+.pack-card h3 {
+  font-size: 1rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.pack-card p {
+  font-size: 0.85rem;
+  margin: 0;
+}
+.pack-card small {
+  font-size: 0.73rem;
+  line-height: 1.5;
+}
+.pack-label,
+.pack-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pack-label svg {
+  width: 18px;
+}
+.pack-card-actions {
+  margin-top: auto;
+  padding-top: 8px;
+  flex-wrap: wrap;
+}
+.pack-card-actions .btn {
+  font-size: 0.8rem;
+  flex: 1;
+}
+.pack-card-actions svg {
+  width: 18px;
+}
+.pack-warning {
+  font-weight: 600;
+}
+.pack-spin {
+  animation: pack-spin 1s linear infinite;
+  width: 18px;
+  height: 18px;
+}
+.chapter-guide .chapter-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+.chapter-row {
+  border: 1px solid rgba(130, 105, 90, 0.18);
+  border-radius: 14px;
+  padding: 14px;
+  min-width: 0;
+}
+.chapter-row h3 {
+  font-size: 1rem;
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+.chapter-row p {
+  font-size: 0.85rem;
+  line-height: 1.6;
+  margin: 6px 0;
+}
+.chapter-row small {
+  display: block;
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+.chapter-row .material-actions {
+  margin-top: 10px;
+}
+.chapter-guide > h2 {
+  font-size: 1.2rem;
+}
+.chapter-guide .glass-select {
+  max-width: 100%;
+}
+@keyframes pack-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pack-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pack-card,
+  .pack-spin {
+    animation: none;
+  }
+  .pack-heading > svg {
+    transition: none;
+  }
+}

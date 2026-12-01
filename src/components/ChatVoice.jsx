@@ -1,12 +1,11 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Mic, Square, X, LoaderCircle } from "lucide-react";
-import { fetchModels } from "../ai";
+
 import { mediaRequest } from "../lib/media";
 
 // Explicit recording/transcription only. Never activated by Hover mode.
 export default function ChatVoice({
   config,
-  setConfig,
   disabled,
   onBusy,
   onTranscript,
@@ -64,33 +63,6 @@ export default function ChatVoice({
         throw new Error("No audio was recorded. Please try again.");
       if (blob.size > 25 * 1024 * 1024)
         throw new Error("This recording is too large. Try a shorter message.");
-      let model = config.groqAudioModels?.some(
-        (m) => m.id === config.groqTranscriptionModel,
-      )
-        ? config.groqTranscriptionModel
-        : "";
-      if (!model) {
-        const catalogue = await fetchModels({
-          provider: "groq",
-          key: config.groqKey,
-          signal: abort.current.signal,
-        });
-        if (!current()) return;
-        model = catalogue.audioModels[0]?.id;
-        if (!model)
-          throw new Error(
-            "No transcription model is available for this Groq key. Type your message instead.",
-          );
-        setConfig((current) =>
-          current.groqKey?.trim() === config.groqKey.trim()
-            ? {
-                ...current,
-                groqAudioModels: catalogue.audioModels,
-                groqTranscriptionModel: model,
-              }
-            : current,
-        );
-      }
       const file = new File(
         [blob],
         `voice-message.${mime.includes("mp4") ? "m4a" : "webm"}`,
@@ -98,8 +70,6 @@ export default function ChatVoice({
       );
       const data = await mediaRequest("transcribe", {
         file,
-        key: config.groqKey,
-        model,
         signal: abort.current.signal,
       });
       if (!current()) return;
@@ -116,9 +86,9 @@ export default function ChatVoice({
   }
   async function start() {
     if (disabled || occupied.current) return;
-    if (!config.groqKey?.trim()) {
+    if (!config.transcriptionAvailable) {
       callbacks.current.onError(
-        "Voice input needs a Groq key in API settings. Text chat remains available with your selected verified model.",
+        "Voice input needs Gemini or Groq configured on the server. Text chat remains available.",
       );
       return;
     }

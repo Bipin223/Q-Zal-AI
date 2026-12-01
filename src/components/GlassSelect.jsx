@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, GraduationCap } from "lucide-react";
 const textOf = (node) =>
   Children.toArray(node)
     .map((part) =>
@@ -41,8 +41,10 @@ export default function GlassSelect({
   onChange,
   disabled = false,
   className = "",
+  cardLayout = false,
   ...props
 }) {
+  const cards = cardLayout || /semester/i.test(props["aria-label"] || "");
   const options = optionsOf(children);
   const [internal, setInternal] = useState(() =>
     String(defaultValue ?? options[0]?.value ?? ""),
@@ -105,10 +107,13 @@ export default function GlassSelect({
         return;
       }
       const rect = trigger.current.getBoundingClientRect(),
-        width = Math.min(Math.max(rect.width, 220), innerWidth - 24);
+        width = Math.min(
+          Math.max(rect.width, cards ? 340 : 220),
+          innerWidth - 24,
+        );
       const below = innerHeight - rect.bottom - 16,
         above = rect.top - 16;
-      const expected = Math.min(312, options.length * 42 + 16),
+      const expected = cards ? 240 : Math.min(312, options.length * 42 + 16),
         up = below < expected && above > below;
       const maxHeight = Math.max(48, Math.min(312, up ? above : below));
       setPosition({
@@ -194,7 +199,15 @@ export default function GlassSelect({
       else show();
       return;
     }
-    if (["ArrowDown", "ArrowUp", "Home", "End"].includes(key)) {
+    if (
+      [
+        "ArrowDown",
+        "ArrowUp",
+        "Home",
+        "End",
+        ...(cards ? ["ArrowLeft", "ArrowRight"] : []),
+      ].includes(key)
+    ) {
       event.preventDefault();
       if (!open) {
         show(
@@ -213,7 +226,17 @@ export default function GlassSelect({
             ? enabled.at(-1)
             : enabled[
                 (enabled.indexOf(active) +
-                  (key === "ArrowDown" ? 1 : -1) +
+                  (cards
+                    ? key === "ArrowDown"
+                      ? 4
+                      : key === "ArrowUp"
+                        ? -4
+                        : key === "ArrowRight"
+                          ? 1
+                          : -1
+                    : key === "ArrowDown"
+                      ? 1
+                      : -1) +
                   enabled.length) %
                   enabled.length
               ];
@@ -269,7 +292,7 @@ export default function GlassSelect({
         ref={trigger}
         id={triggerId}
         type="button"
-        className={`glass-select-trigger ${open ? "is-open" : ""}`}
+        className={`glass-select-trigger ${open ? "is-open" : ""}${cards ? " card-select-trigger" : ""}`}
         role="combobox"
         aria-label={
           props["aria-label"] || (props["aria-labelledby"] ? undefined : label)
@@ -290,6 +313,7 @@ export default function GlassSelect({
         onClick={() => (open ? setOpen(false) : show())}
         onKeyDown={keys}
       >
+        {cards && <GraduationCap aria-hidden="true" />}
         <span>
           {selected?.label || options[0]?.label || "Choose an option"}
         </span>
@@ -301,7 +325,7 @@ export default function GlassSelect({
           <div
             ref={menu}
             id={id}
-            className="glass-select-menu"
+            className={`glass-select-menu${cards ? " glass-card-menu" : ""}`}
             role="listbox"
             aria-label={props["aria-label"] || label || "Options"}
             style={position}
@@ -325,6 +349,7 @@ export default function GlassSelect({
                   choose(index);
                 }}
               >
+                {cards && <GraduationCap aria-hidden="true" />}
                 <span>{option.label}</span>
                 {option.value === selectedValue && <Check aria-hidden="true" />}
               </button>
@@ -333,7 +358,7 @@ export default function GlassSelect({
               <span className="glass-select-empty">No options available</span>
             )}
           </div>,
-          document.body,
+          root.current?.closest("dialog[open]") || document.body,
         )}
     </span>
   );

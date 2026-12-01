@@ -1,0 +1,72 @@
+.view-loading,
+.view-load-error {
+  margin: clamp(24px, 8vw, 96px) auto;
+  padding: 24px;
+  max-width: 560px;
+  color: var(--text);
+  line-height: 1.7;
+}
+.view-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 180px;
+}
+.view-loading-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+.view-load-error h1 {
+  font-size: 24px;
+}
+.view-load-error p {
+  color: var(--muted);
+}
+.skip-link {
+  position: fixed;
+  z-index: 200;
+  left: 16px;
+  top: 12px;
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: var(--primary);
+  color: var(--on-primary);
+  transform: translateY(-180%);
+  box-shadow: var(--shadow);
+}
+.skip-link:focus {
+  transform: none;
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+.sidebar-close {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+#workspace-main:focus {
+  outline: none;
+}
+.unified-shell
+  :is(button, a, input, textarea, [role="combobox"], summary):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+@keyframes loading-pulse {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.75);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .view-loading-dot {
+    animation: loading-pulse 1000ms ease-in-out infinite;
+  }
+}
+@media (forced-colors: active) {
+  .unified-shell :focus-visible {
+    outline: 2px solid Highlight;
+  }
+}

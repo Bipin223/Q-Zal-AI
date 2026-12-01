@@ -1,3 +1,4 @@
+import { BANK_KEY, bankOverrides } from "./expert/bankStore.js";
 const DB_NAME = "qzal-learning-library",
   STORE = "documents",
   VERSION = 1;
@@ -44,6 +45,18 @@ export async function saveDocument(doc) {
   return doc;
 }
 export async function removeDocument(id) {
-  await operate("readwrite", (store) => store.delete(id));
+  const before = localStorage.getItem(BANK_KEY);
+  const linked = bankOverrides();
+  const rest = linked.filter((q) => q.sourceId !== id);
+  if (rest.length !== linked.length)
+    localStorage.setItem(BANK_KEY, JSON.stringify(rest));
+  try {
+    await operate("readwrite", (store) => store.delete(id));
+  } catch (e) {
+    if (before === null) localStorage.removeItem(BANK_KEY);
+    else localStorage.setItem(BANK_KEY, before);
+    throw e;
+  }
   changed();
+  window.dispatchEvent(new Event("qzal-learning-changed"));
 }

@@ -197,3 +197,7 @@
 .chat-waiting {display:flex;align-items:center;gap:9px;padding:12px 0;color:var(--muted);font-size:12px}.chat-waiting svg{width:15px}.chat-waiting .flow-control{min-height:30px;padding:3px 8px;font-size:11px;}
 .compact-source h2 {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(620px,65vw)}
 @media(max-width:600px){.study-workspace .page-heading{flex-direction:row;align-items:center;margin-bottom:16px}.study-workspace .page-heading p{display:none}.study-workspace .page-actions{width:auto}.study-workspace .page-actions .flow-control{padding:7px 8px;font-size:12px}}
+.youtube-transcript-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:2px 0 10px}
+.youtube-transcript-actions .text-button{display:inline-flex;align-items:center;gap:7px;font-size:12px;padding:8px 10px;background:var(--surface-2);border-radius:10px;color:var(--muted);transition:background .25s,color .25s,transform .25s}
+.youtube-transcript-actions .text-button:hover:not(:disabled){color:var(--primary);background:color-mix(in srgb,var(--primary) 10%,var(--surface-2));transform:translateY(-1px)}
+@media(prefers-reduced-motion:reduce){.youtube-transcript-actions .text-button{transition:none;transform:none!important}}

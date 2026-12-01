@@ -1,0 +1,24 @@
+{
+  "passed": [
+    "Six extracted MCQ drafts, no automatic approval",
+    "Unreviewed drafts blocked from practice",
+    "Saved 4-question scored attempt through UI",
+    "Four distinct reviewed answers remain baseline",
+    "Saved 5-question scored attempt through UI",
+    "Five weak reviewed answers trigger foundation recommendation",
+    "Recommendation exposes observed facts and selected rule",
+    "Recommendations fit 768px",
+    "Recommendations fit 390px",
+    "Recommendations fit 320px",
+    "Answers, evidence and recommendation survive reload",
+    "Editing reviewed content invalidates stale evidence",
+    "Changing course removes DBMS diagnostic mappings",
+    "Written practice saves without automatic grading",
+    "Written response persists on reload",
+    "Zero AI inference/transcription calls",
+    "Zero browser application errors"
+  ],
+  "errors": [],
+  "providerCalls": [],
+  "fixture": "Synthetic DBMS PDF; local QA review only, not faculty validation"
+}

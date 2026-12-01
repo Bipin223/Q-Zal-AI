@@ -1,0 +1,21 @@
+{
+  "passed": [
+    "Actual attached PDF extracts in running app",
+    "Actual PDF extraction keeps page markers",
+    "Traceroute caveat survives extraction",
+    "Uploaded PDF persists with explicit placement",
+    "Upload does not approve questions automatically",
+    "PDF survives reload",
+    "Actual uploaded Java program retains code formatting",
+    "Actual upload raw view retains exact first-page extraction",
+    "Java continued across PDF page stays code",
+    "Invalid signature rejected visibly",
+    "Invalid signature not saveable",
+    "Empty PDF rejected visibly",
+    "Empty PDF not saveable",
+    "No uncaught PDF UI exceptions"
+  ],
+  "errors": [],
+  "realPDF": true,
+  "networkMocks": false
+}

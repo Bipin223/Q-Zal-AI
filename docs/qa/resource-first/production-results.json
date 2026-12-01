@@ -1,0 +1,18 @@
+{
+  "passed": [
+    "Public production catalog loads",
+    "Production semester menu has eight cards",
+    "Public Add route renders the shared importer",
+    "Public resource text fetch and reader work",
+    "Public production reader uses formatted headings",
+    "Public raw extraction remains available",
+    "Public selection reaches existing Study composer with source page",
+    "Settings route retained",
+    "No public browser errors",
+    "No public server 5xx"
+  ],
+  "errors": [],
+  "failed": [],
+  "base": "https://continuous-printer-producing-reports.trycloudflare.com",
+  "realPublicHTTP": true
+}

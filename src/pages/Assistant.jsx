@@ -1,3 +1,7 @@
+import {
+  takeReadingHandoff,
+  readingPrompt,
+} from "../lib/library/readingHandoff";
 import { APP_IDENTITY_PROMPT } from "../lib/appIdentity";
 import FavoriteButton from "../components/FavoriteButton";
 import FavoritesPanel from "../components/FavoritesPanel";
@@ -5,6 +9,7 @@ import { stopReadAloud } from "../components/SpeechReader";
 import ChatHistory from "../components/ChatHistory";
 import { archiveChat } from "../lib/chatHistory";
 import GlassSelect from "../components/GlassSelect";
+import QuickMenu from "../components/QuickMenu";
 import ReadMore from "../components/ReadMore";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -26,6 +31,7 @@ import {
   FolderOpen,
   SlidersHorizontal,
   Bot,
+  ImagePlus,
   LoaderCircle,
   X,
 } from "lucide-react";
@@ -52,6 +58,9 @@ const tools = [
   ["quiz", "Quiz", ClipboardCheck],
   ["favorites", "Favorites", Star],
 ];
+const primaryTools = tools.filter(([id]) =>
+  ["chat", "notes", "quiz"].includes(id),
+);
 const typeName = (d) =>
   d.source === "youtube"
     ? "YouTube transcript"
@@ -67,35 +76,115 @@ const typeName = (d) =>
               ? "Image / OCR"
               : "Document";
 export default function Assistant() {
-  const { config, setConfig, activeKey, activeModel } = useAI();
-  const [chatChoice, setChatChoice] = useState(() => {
-      try {
-        return sessionStorage.getItem("qzal-chat-model") || "";
-      } catch {
-        return "";
-      }
-    }),
-    [voiceBusy, setVoiceBusy] = useState(false),
-    [mobileControl, setMobileControl] = useState(null);
-  const chatModels = ["gemini", "groq"].flatMap((provider) =>
-    config[`${provider}Key`]?.trim()
-      ? config[`${provider}Models`]
-          .filter((m) => m.verifiedAt)
-          .map((m) => ({ ...m, provider, value: `${provider}:${m.id}` }))
-      : [],
+  const {
+    config,
+    setConfig,
+    ready,
+    catalog,
+    catalogError,
+    loading: providerLoading,
+  } = useAI();
+  const [voiceBusy, setVoiceBusy] = useState(false),
+    [mobileControl, setMobileControl] = useState(null),
+    [optionsOpen, setOptionsOpen] = useState(false);
+  const optionsTrigger = useRef(null);
+  const chatProvider = config.provider,
+    chatModel = config.model,
+    chatReady = ready;
+  const chatModels = config.providers.flatMap((p) =>
+    p.models.map((m) => ({ ...m, provider: p.id, providerName: p.name })),
   );
-  const selectedChat = chatModels.find((m) => m.value === chatChoice);
-  const chatProvider = selectedChat?.provider || config.provider,
-    chatModel = selectedChat?.id || activeModel,
-    chatKey = selectedChat ? config[`${selectedChat.provider}Key`] : activeKey;
-  const chatReady = Boolean(chatKey?.trim() && chatModel);
+  const selectedChat = chatModels.find((m) => m.id === chatModel);
+  const modelOptions =
+    chatProvider === "auto"
+      ? chatModels
+      : chatModels.filter((m) => m.provider === chatProvider);
+  const imageCompatible =
+    (chatProvider === "auto" || chatProvider === "gemini") &&
+    (!selectedChat ||
+      (selectedChat.provider === "gemini" && selectedChat.images));
+  const [attachedImages, setAttachedImages] = useState([]);
+  const imageInput = useRef(null),
+    imageRefs = useRef([]);
+  function clearImages() {
+    imageRefs.current.forEach((i) => URL.revokeObjectURL(i.url));
+    imageRefs.current = [];
+    setAttachedImages([]);
+  }
+  function removeImage(id) {
+    const next = imageRefs.current.filter((i) => {
+      if (i.id === id) {
+        URL.revokeObjectURL(i.url);
+        return false;
+      }
+      return true;
+    });
+    imageRefs.current = next;
+    setAttachedImages(next);
+  }
+  async function attachImages(files) {
+    if (!imageCompatible) {
+      setFeedback("Images require Auto or a Gemini vision model.");
+      return;
+    }
+    const list = [...files];
+    const limits = catalog.limits || {
+      imageBytes: 2097152,
+      totalImageBytes: 3145728,
+      imageCount: 2,
+    };
+    if (imageRefs.current.length + list.length > limits.imageCount) {
+      setFeedback("Attach up to two images.");
+      return;
+    }
+    if (
+      list.some(
+        (f) =>
+          !["image/png", "image/jpeg", "image/webp"].includes(f.type) ||
+          f.size > limits.imageBytes,
+      )
+    ) {
+      setFeedback("Use PNG, JPG or WebP, up to 2 MB per image.");
+      return;
+    }
+    if (
+      [...imageRefs.current.map((i) => i.file), ...list].reduce(
+        (n, f) => n + f.size,
+        0,
+      ) > limits.totalImageBytes
+    ) {
+      setFeedback("Keep attached images under 3 MB combined.");
+      return;
+    }
+    const next = [
+      ...imageRefs.current,
+      ...list.map((file) => ({
+        id: crypto.randomUUID(),
+        file,
+        url: URL.createObjectURL(file),
+      })),
+    ];
+    imageRefs.current = next;
+    setAttachedImages(next);
+    setFeedback("");
+  }
+  useEffect(
+    () => () => imageRefs.current.forEach((i) => URL.revokeObjectURL(i.url)),
+    [],
+  );
   useEffect(() => {
-    try {
-      sessionStorage.setItem("qzal-chat-model", chatChoice);
-    } catch {}
-  }, [chatChoice]);
+    if (!imageCompatible && imageRefs.current.length) {
+      clearImages();
+      setFeedback(
+        "Images removed: this selection only supports text. Choose Gemini or Auto to attach images.",
+      );
+    }
+  }, [imageCompatible]);
   const [params, setParams] = useSearchParams();
   const sourceId = params.get("source") || "";
+  useEffect(() => {
+    clearImages();
+  }, [sourceId]);
   const [docs, setDocs] = useState([]),
     [session, setSession] = useState(null),
     [loading, setLoading] = useState(true),
@@ -144,6 +233,28 @@ export default function Assistant() {
     chatSerial = useRef(0),
     clearAnimations = useRef([]),
     chatTransitionRef = useRef(false);
+  useEffect(() => {
+    if (!optionsOpen) return;
+    const dismiss = (event) => {
+      if (event.type === "keydown" && event.key !== "Escape") return;
+      if (
+        event.type === "pointerdown" &&
+        (controlsPanel.current?.contains(event.target) ||
+          optionsTrigger.current?.contains(event.target) ||
+          event.target.closest?.(".glass-select-menu"))
+      )
+        return;
+      setOptionsOpen(false);
+      setMobileControl(null);
+      if (event.type === "keydown") optionsTrigger.current?.focus();
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("keydown", dismiss);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("keydown", dismiss);
+    };
+  }, [optionsOpen]);
   useEffect(() => {
     if (!mobileControl) return;
     const dismiss = (event) => {
@@ -317,9 +428,10 @@ export default function Assistant() {
     aiReady = chatReady,
     locked = busy || loading || voiceBusy || chatTransition;
   const displayedProvider = chatProvider,
-    displayedModel = chatModel,
-    displayedKey = chatKey,
-    displayedReady = chatReady;
+    displayedModel = selectedChat?.name || "Auto model",
+    displayedReady = chatReady,
+    displayedKey = chatReady;
+
   const topic = session?.topic?.trim() || "",
     conversationReady = Boolean(
       session?.messages?.some(
@@ -340,14 +452,7 @@ export default function Assistant() {
     taskVersion.current++;
     request.current?.abort();
     setBusy(false);
-  }, [
-    config.provider,
-    activeModel,
-    activeKey,
-    chatProvider,
-    chatModel,
-    chatKey,
-  ]);
+  }, [config.provider, chatProvider, chatModel]);
   async function clearConversation() {
     if (
       locked ||
@@ -504,16 +609,10 @@ You are Q-Zal AI, a careful study tutor. Use clear ${detail.toLowerCase()} expla
     };
   }
   function check(needsContext = false) {
-    const key = chatKey,
-      model = chatModel;
     setFeedback("");
-    if (!key?.trim()) {
-      setFeedback("Add a Gemini or Groq key in API settings first.");
-      return false;
-    }
-    if (!model) {
+    if (!ready) {
       setFeedback(
-        "Verify your configured key once in API settings. The same model is then shared by all study tools.",
+        "Configure the selected provider on the server, or choose Auto.",
       );
       return false;
     }
@@ -560,7 +659,7 @@ You are Q-Zal AI, a careful study tutor. Use clear ${detail.toLowerCase()} expla
     e?.preventDefault();
     const textToSend = voiceText ?? input;
     if (
-      !textToSend.trim() ||
+      (!textToSend.trim() && !attachedImages.length) ||
       busy ||
       loading ||
       (voiceBusy && !fromVoice) ||
@@ -570,20 +669,44 @@ You are Q-Zal AI, a careful study tutor. Use clear ${detail.toLowerCase()} expla
       if (voiceText) updateInput(textToSend);
       return;
     }
-    const question = textToSend.trim(),
+    const question = textToSend.trim() || "Describe the attached image.",
       messages = [
         ...sessionRef.current.messages,
-        { role: "user", content: question },
+        {
+          role: "user",
+          content: question,
+          ...(attachedImages.length
+            ? { imageCount: attachedImages.length }
+            : {}),
+        },
       ],
       task = startRequest();
     updateInput("");
     try {
       await commit({ messages }, task.sessionId);
       if (!task.current()) return;
-      const text = await askAI({
+      const images = await Promise.all(
+        attachedImages.map(
+          ({ file }) =>
+            new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () =>
+                resolve({
+                  mimeType: file.type,
+                  data: String(reader.result).split(",")[1],
+                });
+              reader.onerror = () =>
+                reject(new Error("Could not read the image."));
+              reader.readAsDataURL(file);
+            }),
+        ),
+      );
+      if (!task.current()) return;
+      const result = await askAI({
+        detailed: true,
+        images,
         provider: chatProvider,
         model: chatModel,
-        key: chatKey,
         signal: task.controller.signal,
         messages: [
           system(),
@@ -593,11 +716,22 @@ You are Q-Zal AI, a careful study tutor. Use clear ${detail.toLowerCase()} expla
             .map(({ role, content }) => ({ role, content })),
         ],
       });
-      if (task.current())
+      if (task.current()) {
         await commit(
-          { messages: [...messages, { role: "assistant", content: text }] },
+          {
+            messages: [
+              ...messages,
+              {
+                role: "assistant",
+                content: result.text,
+                resolution: result.resolution,
+              },
+            ],
+          },
           task.sessionId,
         );
+        clearImages();
+      }
     } catch (error) {
       if (task.current() && error.name !== "AbortError") {
         setFeedback(error.message);
@@ -607,6 +741,73 @@ You are Q-Zal AI, a careful study tutor. Use clear ${detail.toLowerCase()} expla
       task.finish();
     }
   }
+  // Reader handoff uses this same composer, session and provider pipeline.
+  // A tab-local, short-lived token is required: a URL alone cannot trigger AI.
+  useEffect(() => {
+    const token = params.get("reading");
+    if (
+      !token ||
+      loading ||
+      providerLoading ||
+      !session ||
+      session.id !== sourceId ||
+      sessionRef.current?.id !== sourceId ||
+      !doc ||
+      busy ||
+      voiceBusy
+    )
+      return;
+    let passage;
+    try {
+      passage = takeReadingHandoff(sessionStorage, token, sourceId);
+    } catch {
+      setFeedback(
+        "Could not load the selected passage. Check browser storage.",
+      );
+      return;
+    }
+    const next = new URLSearchParams(params);
+    next.delete("reading");
+    setParams(next, { replace: true });
+    if (!passage) {
+      setFeedback(
+        "This passage link expired or was already used. Select it again in the reader.",
+      );
+      return;
+    }
+    const prompt = readingPrompt(passage);
+    setTool("chat");
+    if (input.trim()) {
+      // Preserve an unfinished message; do not silently send or overwrite it.
+      if (input.length + prompt.length + 2 > 24000) {
+        setFeedback(
+          "Your draft is too long to add this passage. Your draft is unchanged. Send or shorten it, then select the passage again.",
+        );
+      } else {
+        updateInput(input + "\n\n" + prompt);
+        setFeedback("Passage added to your draft. Review it, then send.");
+      }
+    } else if (!chatReady || attachedImages.length) {
+      updateInput(prompt);
+      setFeedback(
+        attachedImages.length
+          ? "Passage ready. Review your attachments, then send."
+          : "Passage ready. Configure Gemini or Groq in server settings, then send. The expert system works without AI.",
+      );
+    } else {
+      send(null, prompt);
+    }
+    requestAnimationFrame(() => composer.current?.focus());
+  }, [
+    params,
+    loading,
+    providerLoading,
+    session,
+    doc,
+    busy,
+    voiceBusy,
+    chatReady,
+  ]);
   async function generate(kind) {
     if (locked || !session || !check(true)) return;
     if (
@@ -641,7 +842,6 @@ You are Q-Zal AI, a careful study tutor. Use clear ${detail.toLowerCase()} expla
       const text = await askAI({
         provider: chatProvider,
         model: chatModel,
-        key: chatKey,
         signal: task.controller.signal,
         messages: [system(), ...history, { role: "user", content: prompt }],
       });
@@ -737,74 +937,134 @@ You are Q-Zal AI, a careful study tutor. Use clear ${detail.toLowerCase()} expla
         e.key === "Home"
           ? 0
           : e.key === "End"
-            ? tools.length - 1
-            : (index + (e.key === "ArrowRight" ? 1 : -1) + tools.length) %
-              tools.length;
-      setTool(tools[next][0]);
-      document.getElementById(`study-tab-${tools[next][0]}`)?.focus();
+            ? primaryTools.length - 1
+            : (index +
+                (e.key === "ArrowRight" ? 1 : -1) +
+                primaryTools.length) %
+              primaryTools.length;
+      setTool(primaryTools[next][0]);
+      document.getElementById(`study-tab-${primaryTools[next][0]}`)?.focus();
     }
   }
   return (
     <AppShell
-      className="study-workspace"
-      title="AI assistant"
-      subtitle="Chat · revise · learn · practice."
+      className="study-workspace learner-study"
+      title="Study"
+      subtitle=""
       headerContent={
-        <div className="study-tabs" role="tablist" aria-label="Study tools">
-          {tools.map(([id, label, Icon], index) => (
+        <div className="learner-study-tools">
+          <div className="study-tabs" role="tablist" aria-label="Study tools">
+            {primaryTools.map(([id, label, Icon], index) => (
+              <button
+                type="button"
+                role="tab"
+                aria-label={label}
+                title={label}
+                disabled={chatTransition}
+                id={`study-tab-${id}`}
+                aria-selected={tool === id}
+                aria-controls="study-panel"
+                tabIndex={
+                  tool === id ||
+                  (!primaryTools.some(([v]) => v === tool) && index === 0)
+                    ? 0
+                    : -1
+                }
+                onKeyDown={(e) => tabKeys(e, index)}
+                onClick={() => setTool(id)}
+                key={id}
+              >
+                <Icon />
+                <span>{label}</span>
+              </button>
+            ))}
+          </div>
+          <QuickMenu
+            label={
+              tool === "podcast"
+                ? "Podcast"
+                : tool === "favorites"
+                  ? "Favorites"
+                  : "More"
+            }
+            className={`study-more-menu ${["podcast", "favorites"].includes(tool) ? "is-active" : ""}`}
+          >
+            {tools
+              .filter(([id]) => ["podcast", "favorites"].includes(id))
+              .map(([id, label, Icon]) => (
+                <button
+                  key={id}
+                  type="button"
+                  data-menu-close
+                  aria-pressed={tool === id}
+                  disabled={chatTransition}
+                  onClick={() => setTool(id)}
+                >
+                  <Icon />
+                  {label}
+                </button>
+              ))}
             <button
               type="button"
-              role="tab"
-              aria-label={label}
-              title={label}
-              disabled={chatTransition}
-              id={`study-tab-${id}`}
-              aria-selected={tool === id}
-              aria-controls="study-panel"
-              tabIndex={tool === id ? 0 : -1}
-              onKeyDown={(e) => tabKeys(e, index)}
-              onClick={() => setTool(id)}
-              key={id}
+              data-menu-close
+              disabled={locked}
+              onClick={() => setHistoryOpen(true)}
             >
-              <Icon />
-              <span>{label}</span>
+              <History />
+              Chat history
             </button>
-          ))}
+            <Link
+              data-menu-close
+              to={`/documents?return=assistant&from=${encodeURIComponent(sourceId || "general")}`}
+            >
+              <FolderOpen />
+              Materials
+            </Link>
+          </QuickMenu>
         </div>
       }
       actions={
-        <>
-          <button
-            type="button"
-            className="flow-control history-trigger"
-            aria-label="Chat history"
-            disabled={locked}
-            data-hover-activate="false"
-            onClick={() => setHistoryOpen(true)}
-          >
-            <History />
-            <span className="header-history-label">History</span>
-          </button>
-          <Link
-            className="flow-control"
-            aria-label="Library"
-            to={`/documents?return=assistant&from=${encodeURIComponent(sourceId || "general")}`}
-          >
-            <FolderOpen />
-            <span className="header-library-label">Library</span>
-          </Link>
-        </>
+        <button
+          type="button"
+          ref={optionsTrigger}
+          className="flow-control study-options-trigger"
+          aria-label="Study options"
+          aria-expanded={optionsOpen}
+          aria-controls="study-options"
+          data-hover-activate="false"
+          onClick={() => setOptionsOpen((v) => !v)}
+        >
+          <SlidersHorizontal />
+          <span>Options</span>
+        </button>
       }
     >
       <div className="study-layout">
         <aside
           ref={controlsPanel}
+          id="study-options"
+          hidden={!optionsOpen}
           className={`study-sidebar assistant-controls ${mobileControl ? "has-open-control" : ""}`}
           aria-label="Study controls"
         >
+          <div className="study-options-heading">
+            <h2>Study options</h2>
+            <button
+              type="button"
+              className="study-icon"
+              aria-label="Close study options"
+              onClick={() => {
+                setOptionsOpen(false);
+                optionsTrigger.current?.focus();
+              }}
+            >
+              <X />
+            </button>
+          </div>
           <div className="assistant-control-rail" aria-label="Quick controls">
             {[
               ["source", "Source", FileText],
+              ["provider", "Provider", SlidersHorizontal],
               ["model", "Model", Bot],
               ["style", "Style", SlidersHorizontal],
             ].map(([id, label, Icon]) => (
@@ -849,6 +1109,40 @@ You are Q-Zal AI, a careful study tutor. Use clear ${detail.toLowerCase()} expla
             </GlassSelect>
           </label>
           <label
+            id="assistant-control-provider"
+            className={`study-field control-provider ${mobileControl === "provider" ? "control-open" : ""}`}
+          >
+            <span>
+              <SlidersHorizontal />
+              Provider
+            </span>
+            <GlassSelect
+              aria-label="AI provider"
+              value={chatProvider}
+              disabled={locked}
+              data-hover-activate="false"
+              onChange={(e) => {
+                const id = e.target.value;
+                setConfig({
+                  provider: id,
+                  model:
+                    id === "auto"
+                      ? "auto"
+                      : config.providers.find((p) => p.id === id)
+                          ?.defaultModel || "auto",
+                });
+              }}
+            >
+              <option value="auto">Auto</option>
+              {config.providers.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                  {!p.configured ? " · Not configured" : ""}
+                </option>
+              ))}
+            </GlassSelect>
+          </label>
+          <label
             id="assistant-control-model"
             className={`study-field chat-model-field control-model ${mobileControl === "model" ? "control-open" : ""}`}
           >
@@ -858,17 +1152,16 @@ You are Q-Zal AI, a careful study tutor. Use clear ${detail.toLowerCase()} expla
             </span>
             <GlassSelect
               aria-label="AI model"
-              value={selectedChat?.value || ""}
+              value={chatModel}
               disabled={locked}
               data-hover-activate="false"
-              onChange={(e) => setChatChoice(e.target.value)}
+              onChange={(e) => setConfig({ model: e.target.value })}
             >
-              <option value="">
-                {activeModel ? "Settings default" : "Verify model"}
-              </option>
-              {chatModels.map((m) => (
-                <option key={m.value} value={m.value}>
-                  {m.provider === "gemini" ? "Gemini" : "Groq"} · {m.name}
+              <option value="auto">Auto</option>
+              {modelOptions.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {chatProvider === "auto" ? `${m.providerName} · ` : ""}
+                  {m.name}
                 </option>
               ))}
             </GlassSelect>
@@ -895,14 +1188,18 @@ You are Q-Zal AI, a careful study tutor. Use clear ${detail.toLowerCase()} expla
             <i className={displayedReady ? "ready" : ""} />
             <div>
               <b>
-                {displayedProvider === "gemini" ? "Gemini" : "Groq"} ·{" "}
+                {displayedProvider === "auto"
+                  ? "Auto"
+                  : config.providers.find((p) => p.id === displayedProvider)
+                      ?.name}{" "}
+                ·{" "}
                 {displayedReady
                   ? "Ready"
                   : displayedKey
                     ? "Check model"
-                    : "No key"}
+                    : "Server setup needed"}
               </b>
-              <span>{displayedModel || "Check a key to find a model"}</span>
+              <span>{displayedModel || "Resolved by the server"}</span>
               <Link
                 className="flow-link"
                 to="/settings?section=ai"
@@ -927,6 +1224,20 @@ You are Q-Zal AI, a careful study tutor. Use clear ${detail.toLowerCase()} expla
           </Link>
         </aside>
         <section className="study-main" aria-label="Study tools">
+          <div className="study-context-bar">
+            <button
+              type="button"
+              className="flow-control"
+              aria-label="Choose study material"
+              onClick={() => setOptionsOpen(true)}
+            >
+              <FileText />
+              <span>{doc?.title || "General conversation"}</span>
+            </button>
+            <small>
+              {doc ? "Using your material" : "Ask a question to get started"}
+            </small>
+          </div>
           {doc && (
             <div className="study-source-summary compact-source">
               <FileText />
@@ -961,11 +1272,11 @@ You are Q-Zal AI, a careful study tutor. Use clear ${detail.toLowerCase()} expla
               </button>
             </div>
           )}
-          {(activeKey || config.groqKey || config.geminiKey) && !aiReady && (
+          {(!ready || catalogError) && (
             <div className="study-feedback" role="status">
-              Your key is configured.{" "}
-              <Link to="/settings?section=ai">Verify a model once</Link> to
-              enable all text-based study tools.
+              {catalogError ||
+                "AI is not set up on this server yet. You can still use materials, practice and progress."}{" "}
+              <Link to="/settings?section=ai">AI setup</Link>
             </div>
           )}
           {isGeneral &&
@@ -996,8 +1307,19 @@ You are Q-Zal AI, a careful study tutor. Use clear ${detail.toLowerCase()} expla
             )}
           <div
             id="study-panel"
-            role="tabpanel"
-            aria-labelledby={`study-tab-${tool}`}
+            role={
+              primaryTools.some(([id]) => id === tool) ? "tabpanel" : "region"
+            }
+            aria-labelledby={
+              primaryTools.some(([id]) => id === tool)
+                ? `study-tab-${tool}`
+                : undefined
+            }
+            aria-label={
+              primaryTools.some(([id]) => id === tool)
+                ? undefined
+                : tools.find(([id]) => id === tool)?.[1]
+            }
             className="study-panel"
           >
             {loading ? (
@@ -1097,11 +1419,11 @@ You are Q-Zal AI, a careful study tutor. Use clear ${detail.toLowerCase()} expla
                           inert={hasMessages ? true : undefined}
                         >
                           <MessageSquare />
-                          <h3>Understand it, one question at a time.</h3>
+                          <h3>Ask anything</h3>
                           <p>
                             {sourceReady
-                              ? "Ask about your source. Answers will use its extracted text."
-                              : "Ask a general study question or choose your material."}
+                              ? "Source selected."
+                              : "Choose a source, or ask freely."}
                           </p>
                           <div>
                             {(sourceReady
@@ -1115,14 +1437,27 @@ You are Q-Zal AI, a careful study tutor. Use clear ${detail.toLowerCase()} expla
                                   "Help me build a revision plan.",
                                   "Explain atomicity in simple terms.",
                                 ]
-                            ).map((prompt) => (
+                            ).map((prompt, index) => (
                               <button
                                 type="button"
                                 key={prompt}
                                 disabled={locked}
+                                title={prompt}
+                                aria-label={prompt}
                                 onClick={() => usePrompt(prompt)}
                               >
-                                {prompt}
+                                {index === 0 ? (
+                                  <Bot aria-hidden="true" />
+                                ) : index === 1 ? (
+                                  <NotebookPen aria-hidden="true" />
+                                ) : (
+                                  <ClipboardCheck aria-hidden="true" />
+                                )}
+                                {sourceReady
+                                  ? ["Explain", "Summarize", "Common mistakes"][
+                                      index
+                                    ]
+                                  : ["Example", "Study plan", "Explain"][index]}
                               </button>
                             ))}
                           </div>
@@ -1138,6 +1473,36 @@ You are Q-Zal AI, a careful study tutor. Use clear ${detail.toLowerCase()} expla
                               <ChatMarkdown text={m.content} />
                             ) : (
                               <p>{m.content}</p>
+                            )}
+                            {m.imageCount > 0 && (
+                              <small className="chat-attachment-note">
+                                {m.imageCount} image attachment
+                                {m.imageCount > 1 ? "s" : ""} · not retained in
+                                history
+                              </small>
+                            )}
+                            {m.resolution && (
+                              <div
+                                className="reply-resolution"
+                                title={`${m.resolution.reason || ""}${m.resolution.upstreamModel ? " · Actual model: " + m.resolution.upstreamModel : ""}`}
+                              >
+                                <span>
+                                  {m.resolution.providerName} ·{" "}
+                                  {m.resolution.modelName}
+                                </span>
+                                {m.resolution.auto && (
+                                  <small>
+                                    {m.resolution.fallback
+                                      ? "Auto · fallback"
+                                      : "Auto"}
+                                  </small>
+                                )}
+                                {m.resolution.upstreamModel &&
+                                  m.resolution.upstreamModel !==
+                                    m.resolution.model && (
+                                    <small>{m.resolution.upstreamModel}</small>
+                                  )}
+                              </div>
                             )}
                             {m.role === "assistant" && (
                               <div className="study-message-tools">
@@ -1208,6 +1573,32 @@ You are Q-Zal AI, a careful study tutor. Use clear ${detail.toLowerCase()} expla
                       className={`study-composer ${voiceBusy ? "is-voice-active" : ""}`}
                       onSubmit={send}
                     >
+                      {attachedImages.length > 0 && (
+                        <div
+                          className="chat-image-drafts"
+                          aria-label="Attached images"
+                        >
+                          {attachedImages.map((i) => (
+                            <div key={i.id}>
+                              <img src={i.url} alt={i.file.name} />
+                              <button
+                                type="button"
+                                className="study-icon"
+                                aria-label={`Remove image ${i.file.name}`}
+                                disabled={locked}
+                                data-hover-activate="false"
+                                onClick={() => removeImage(i.id)}
+                              >
+                                <X />
+                              </button>
+                            </div>
+                          ))}
+                          <small>
+                            Sent only to Gemini · images are not saved in
+                            history.
+                          </small>
+                        </div>
+                      )}
                       <textarea
                         ref={composer}
                         aria-label="Message to Q-Zal AI"
@@ -1250,10 +1641,36 @@ You are Q-Zal AI, a careful study tutor. Use clear ${detail.toLowerCase()} expla
                               <X aria-hidden="true" />
                             </button>
                           )}
+                          <input
+                            ref={imageInput}
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp"
+                            multiple
+                            hidden
+                            aria-label="Chat image files"
+                            onChange={(e) => {
+                              attachImages(e.target.files || []);
+                              e.target.value = "";
+                            }}
+                          />
+                          <button
+                            type="button"
+                            className="chat-image-attach study-icon"
+                            aria-label="Attach image"
+                            title={
+                              imageCompatible
+                                ? "Attach PNG, JPG or WebP · 2 MB each"
+                                : "Images require Auto or a Gemini vision model"
+                            }
+                            disabled={locked || !imageCompatible}
+                            data-hover-activate="false"
+                            onClick={() => imageInput.current?.click()}
+                          >
+                            <ImagePlus />
+                          </button>
                           <ChatVoice
-                            key={`${sourceId}:${chatProvider}:${chatModel}:${chatKey}:${config.groqKey}`}
+                            key={`${sourceId}:${chatProvider}:${chatModel}`}
                             config={config}
-                            setConfig={setConfig}
                             disabled={busy || loading || !chatReady}
                             onBusy={setVoiceBusy}
                             onError={setFeedback}
@@ -1270,12 +1687,22 @@ You are Q-Zal AI, a careful study tutor. Use clear ${detail.toLowerCase()} expla
                             className="btn btn-primary composer-send"
                             aria-label="Send"
                             title="Send"
-                            disabled={locked || !input.trim() || !chatReady}
+                            disabled={
+                              locked ||
+                              (!input.trim() && !attachedImages.length) ||
+                              !chatReady
+                            }
                           >
                             <Send />
                           </button>
                         </div>
                       </div>
+                      {!imageCompatible && (
+                        <small className="chat-image-disabled">
+                          Image attachment is unavailable for this text-only
+                          selection. Choose Gemini or Auto.
+                        </small>
+                      )}
                       <span id={composerHelpId} className="visually-hidden">
                         Enter to send. Shift+Enter for a new line.
                       </span>
@@ -1461,7 +1888,7 @@ You are Q-Zal AI, a careful study tutor. Use clear ${detail.toLowerCase()} expla
                     <div className="study-output">
                       <div className="study-output-head">
                         <div>
-                          <h3>Practice what you learned</h3>
+                          <h3>Practice</h3>
                           <p>
                             {isGeneral
                               ? "General study questions, scored and saved to Assessments."

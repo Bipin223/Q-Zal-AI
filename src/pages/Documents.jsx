@@ -1,8 +1,17 @@
+import AddResourceMenu, { IMPORT_KINDS } from "../components/AddResourceMenu";
+import { SEMESTER_SUBJECTS, unitNumber } from "../lib/library/semesterGuide";
+import SemesterPack from "../components/SemesterPack";
+import { packFileUrl } from "../lib/library/semesterPack";
+import { persistSourceQuestions } from "../lib/library/sourceBank";
+import { unitsFor, isDBMS } from "../lib/planner/syllabusMap";
 import GlassSelect from "../components/GlassSelect";
+import QuickMenu from "../components/QuickMenu";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   FileText,
+  FolderOpen,
+  BookOpen,
   Plus,
   Video,
   Headphones,
@@ -22,73 +31,22 @@ import AppShell from "../components/AppShell";
 import StudyImport from "../components/StudyImport";
 import { listDocuments, removeDocument, saveDocument } from "../lib/documents";
 import { downloadText } from "../lib/study";
-const courses = {
-  1: [
-    "C Programming",
-    "Digital Logic",
-    "Mathematics I",
-    "Society and Technology",
-    "English I",
-  ],
-  2: [
-    "Data Structures and Algorithms",
-    "Microprocessor and Computer Architecture",
-    "Mathematics II",
-    "Financial Accounting",
-    "English II",
-  ],
-  3: [
-    "Object-Oriented Programming in Java",
-    "Web Technology",
-    "System Analysis and Design",
-    "Probability and Statistics",
-    "Data Communication",
-  ],
-  4: [
-    "Database Management Systems",
-    "Operating Systems",
-    "Numerical Methods",
-    "Software Engineering",
-    "Scripting Language",
-  ],
-  5: [
-    "MIS and E-Business",
-    "DotNet Technology",
-    "Computer Networking",
-    "Introduction to Management",
-    "Computer Graphics and Animation",
-  ],
-  6: [
-    "Mobile Programming",
-    "Distributed System",
-    "Applied Economics",
-    "Advanced Java Programming",
-    "Network Programming",
-  ],
-  7: [
-    "Cyber Law and Professional Ethics",
-    "Cloud Computing",
-    "Internship",
-    "Elective I",
-    "Elective II",
-  ],
-  8: [
-    "Operations Research",
-    "Project Work",
-    "Elective III",
-    "Elective IV",
-    "Elective V",
-  ],
-};
+import {
+  CURRICULA,
+  COURSE_STRUCTURES,
+  MATERIAL_KINDS,
+  curriculumOf,
+  materialLabel,
+} from "../lib/library/curriculum";
+import ReadingProgress, {
+  ReadingNext,
+  useReading,
+} from "../components/ReadingProgress";
+import SourceQuestions from "../components/SourceQuestions";
+import LibraryPractice from "../components/LibraryPractice";
+import { progressFor, STATE_LABELS } from "../lib/library/progress";
+const courses = COURSE_STRUCTURES["tu-2018"];
 
-const importTools = [
-  ["file", "Document", FileText],
-  ["text", "Paste text", Plus],
-  ["youtube", "YouTube", Video],
-  ["audio", "Voice note", Headphones],
-  ["record", "Record", Mic],
-  ["drive", "Drive link", Cloud],
-];
 const type = (d) =>
   /\.docx$/i.test(d.file?.name || "")
     ? "Word"
@@ -171,9 +129,7 @@ function DriveImport({ onClose, onAdded }) {
         <div className="study-import-head">
           <div>
             <h2>Drive link</h2>
-            <p>
-              Save a reference. Paste its text if you want to study it with AI.
-            </p>
+            <span className="import-local">Local reference</span>
           </div>
           <button
             type="button"
@@ -202,15 +158,18 @@ function DriveImport({ onClose, onAdded }) {
           Source text
           <textarea
             name="text"
-            rows={6}
+            rows={4}
             maxLength={200000}
             placeholder="Optional: paste the document text for AI study."
           />
         </label>
-        <p className="study-muted">
-          A link does not automatically extract private Drive content. Your
-          access settings stay unchanged.
-        </p>
+        <details className="import-help">
+          <summary>Link privacy</summary>
+          <p>
+            Private Drive content is not extracted automatically. Access
+            settings stay unchanged. Paste source text to use it in study tools.
+          </p>
+        </details>
         {error && (
           <p role="alert" className="study-feedback">
             {error}
@@ -240,11 +199,17 @@ function DriveImport({ onClose, onAdded }) {
 }
 export default function Documents() {
   const [params, setParams] = useSearchParams();
+  const reading = useReading();
   const sourceId = params.get("source") || "";
   const [docs, setDocs] = useState([]),
     [importKind, setImportKind] = useState(null),
     [query, setQuery] = useState(""),
     [semesterFilter, setSemesterFilter] = useState("all"),
+    [curriculumFilter, setCurriculumFilter] = useState("tu-2018"),
+    [courseFilter, setCourseFilter] = useState("all"),
+    [kindFilter, setKindFilter] = useState("all"),
+    [sortOrder, setSortOrder] = useState("recent"),
+    [practice, setPractice] = useState(null),
     [draft, setDraft] = useState(null),
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState(""),
@@ -255,13 +220,35 @@ export default function Documents() {
   const dirty = Boolean(
     selected &&
     draft &&
-    ["title", "text", "semester", "course", "unit"].some(
-      (k) => String(draft[k] ?? "") !== String(selected[k] ?? ""),
+    [
+      "title",
+      "text",
+      "semester",
+      "course",
+      "unit",
+      "curriculumId",
+      "materialKind",
+      "examYear",
+      "syllabusUnitId",
+    ].some(
+      (k) =>
+        String(draft[k] ?? "") !==
+        String(
+          selected[k] ??
+            (k === "curriculumId"
+              ? "tu-2018"
+              : k === "materialKind"
+                ? "reference"
+                : ""),
+        ),
     ),
   );
   draftRef.current = { dirty };
   const from = params.get("from") || "general",
-    back = `/assistant${from !== "general" ? `?source=${encodeURIComponent(from)}` : ""}`;
+    back =
+      params.get("placement") === "library"
+        ? `/dashboard?${new URLSearchParams({ curriculum: params.get("curriculum") || "tu-2018", semester: params.get("semester") || "6", ...(params.get("course") ? { subject: params.get("course") } : {}) })}`
+        : `/assistant${from !== "general" ? `?source=${encodeURIComponent(from)}` : ""}`;
   async function load() {
     try {
       const data = await listDocuments();
@@ -290,25 +277,58 @@ export default function Documents() {
             semester: selected.semester ?? 1,
             course: selected.course || "General study",
             unit: selected.unit || "",
+            curriculumId: curriculumOf(selected),
+            materialKind: selected.materialKind || "reference",
+            examYear: selected.examYear || "",
+            syllabusUnitId: selected.syllabusUnitId || "",
           }
         : null,
     );
   }, [selected?.id, selected?.updatedAt]);
   useEffect(() => {
+    if (selected && curriculumOf(selected) !== curriculumFilter) {
+      setCurriculumFilter(curriculumOf(selected));
+      setCourseFilter("all");
+      setKindFilter("all");
+    }
+  }, [selected?.id]);
+  function chooseCurriculum(value) {
+    if (
+      dirty &&
+      !confirm("Discard unsaved source changes and switch curriculum?")
+    )
+      return;
+    setCurriculumFilter(value);
+    setCourseFilter("all");
+    setKindFilter("all");
+    setParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        next.delete("source");
+        next.delete("study");
+        return next;
+      },
+      { replace: true },
+    );
+  }
+  useEffect(() => {
     const requested = params.get("add");
-    if (importTools.some(([id]) => id === requested)) setImportKind(requested);
+    if (IMPORT_KINDS.includes(requested)) setImportKind(requested);
   }, [params.get("add")]);
   useEffect(() => {
     if (!selected) {
       setSourceUrl("");
       return;
     }
-    if (selected.file) {
+    if (selected.file instanceof Blob) {
       const u = URL.createObjectURL(selected.file);
       setSourceUrl(u);
       return () => URL.revokeObjectURL(u);
     }
-    setSourceUrl(safeLink(selected.driveUrl || selected.url));
+    setSourceUrl(
+      packFileUrl(selected.catalogFileUrl) ||
+        safeLink(selected.driveUrl || selected.url),
+    );
   }, [selected?.id, selected?.file, selected?.url, selected?.driveUrl]);
   useEffect(() => {
     const warn = (e) => {
@@ -320,16 +340,56 @@ export default function Documents() {
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, []);
+  useEffect(() => {
+    const target = params.get("study");
+    if (!selected || !["reading", "questions"].includes(target)) return;
+    const timer = setTimeout(() => {
+      const panel = document.querySelector(
+        target === "reading" ? ".reading-panel" : ".source-questions",
+      );
+      if (panel) panel.open = true;
+      panel?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
+        block: "start",
+      });
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [selected?.id, params.get("study")]);
   const filtered = useMemo(
     () =>
-      docs.filter(
-        (d) =>
-          (semesterFilter === "all" || String(d.semester) === semesterFilter) &&
-          `${d.title || ""} ${d.course || ""} ${d.unit || ""} ${type(d)}`
-            .toLowerCase()
-            .includes(query.toLowerCase()),
-      ),
-    [docs, query, semesterFilter],
+      docs
+        .filter(
+          (d) =>
+            curriculumOf(d) === curriculumFilter &&
+            (semesterFilter === "all" ||
+              String(d.semester) === semesterFilter) &&
+            (courseFilter === "all" || d.course === courseFilter) &&
+            (kindFilter === "all" ||
+              (d.materialKind || "reference") === kindFilter) &&
+            `${d.title || ""} ${d.course || ""} ${d.unit || ""} ${d.examYear || ""} ${materialLabel(d.materialKind)} ${type(d)}`
+              .toLowerCase()
+              .includes(query.toLowerCase()),
+        )
+        .sort((a, b) =>
+          sortOrder === "title"
+            ? String(a.title).localeCompare(String(b.title))
+            : sortOrder === "semester"
+              ? Number(a.semester) - Number(b.semester) ||
+                String(a.course).localeCompare(String(b.course)) ||
+                b.createdAt - a.createdAt
+              : (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt),
+        ),
+    [
+      docs,
+      query,
+      semesterFilter,
+      curriculumFilter,
+      courseFilter,
+      kindFilter,
+      sortOrder,
+    ],
   );
   function select(id) {
     if (id === sourceId || busy) return;
@@ -358,10 +418,53 @@ export default function Documents() {
       );
   }
   async function added(doc) {
+    // Only an explicit "Add" action from a selected folder supplies placement;
+    // browse filters and PDF content never silently classify assessment scope.
+    const requestedCurriculum = params.get("curriculum"),
+      requestedSemester = Number(params.get("semester"));
+    const placement =
+      params.get("placement") === "library" &&
+      CURRICULA.some((c) => c.id === requestedCurriculum) &&
+      Number.isInteger(requestedSemester) &&
+      requestedSemester >= 1 &&
+      requestedSemester <= 8;
+    const requestedCourse = params.get("course");
+    const placedCourse = COURSE_STRUCTURES[requestedCurriculum]?.[
+      requestedSemester
+    ]?.includes(requestedCourse)
+      ? requestedCourse
+      : "General study";
+    const mappedSubject =
+      requestedSemester === 6 && requestedCurriculum === "tu-2018"
+        ? SEMESTER_SUBJECTS.find((s) => s.name === placedCourse)
+        : null;
+    const placedUnit = unitNumber(params.get("unit"), mappedSubject);
+    doc = {
+      ...doc,
+      curriculumId: curriculumFilter,
+      semester:
+        semesterFilter === "all" ? doc.semester : Number(semesterFilter),
+      // A library filter is not an assessment subject classification.
+      course: doc.course || "General study",
+      materialKind: kindFilter === "all" ? "reference" : kindFilter,
+      questions: doc.questions || [],
+      ...(placement
+        ? {
+            curriculumId: requestedCurriculum,
+            semester: requestedSemester,
+            course: placedCourse,
+            unit: placedUnit
+              ? `Unit ${placedUnit} · ${mappedSubject.units[placedUnit - 1]}`
+              : "",
+          }
+        : {}),
+    };
+    await saveDocument(doc);
     await load();
     setImportKind(null);
     setQuery("");
     setSemesterFilter("all");
+    setCourseFilter("all");
     setParams(
       (previous) => {
         const p = new URLSearchParams(previous);
@@ -371,7 +474,9 @@ export default function Documents() {
       },
       { replace: true },
     );
-    setMessage("Source saved. Review its text, then choose Study with AI.");
+    setMessage(
+      "Source saved. Confirm its course in Organization and review questions before assessment use.",
+    );
   }
   async function save() {
     if (!selected || !draft || busy) return;
@@ -382,15 +487,23 @@ export default function Documents() {
     setBusy(true);
     setMessage("");
     try {
-      await saveDocument({
+      const next = {
         ...selected,
         ...draft,
         title: draft.title.trim(),
         semester: Number(draft.semester),
         updatedAt: Date.now(),
-      });
+        extraction: selected.extraction
+          ? {
+              ...selected.extraction,
+              textEdited:
+                selected.extraction.textEdited || draft.text !== selected.text,
+            }
+          : null,
+      };
+      await persistSourceQuestions(next, selected.questions || [], selected);
       await load();
-      setMessage("Source and organization saved. AI will use this text.");
+      setMessage("Source and organization saved. Question mappings refreshed.");
     } catch {
       setMessage("Could not save this source. Your draft is still here.");
     } finally {
@@ -439,47 +552,127 @@ export default function Documents() {
   return (
     <AppShell
       className="source-library"
-      title="My documents"
-      subtitle="Add → review → organize → study."
+      title="Manage resources"
+      subtitle=""
       actions={
         <Link
           className="btn btn-outline"
           to={back}
           data-hover-activate={dirty ? "false" : "true"}
           onClick={(e) => {
-            if (
-              dirty &&
-              !confirm("Discard unsaved source changes and return to chat?")
-            )
+            if (dirty && !confirm("Discard unsaved source changes?"))
               e.preventDefault();
           }}
         >
           <ArrowLeft />
-          Back to chat
+          {params.get("placement") === "library" ? "Library" : "Chat"}
         </Link>
       }
     >
-      <nav className="library-import-tools" aria-label="Import sources">
-        <span>Import</span>
-        {importTools.map(([kind, label, Icon]) => (
-          <button
-            type="button"
-            className="flow-control"
-            key={kind}
-            disabled={busy}
-            data-hover-activate="false"
-            onClick={() => setImportKind(kind)}
-          >
-            <Icon />
-            {label}
-          </button>
-        ))}
-      </nav>
+      {params.get("placement") === "library" && (
+        <p className="workspace-placement">
+          <FolderOpen />
+          Semester {params.get("semester")} ·{" "}
+          {params.get("course") || "General"}
+          {params.get("unit") ? ` · ${params.get("unit")}` : ""}
+        </p>
+      )}
+      <div className="material-add-row">
+        <AddResourceMenu
+          disabled={busy}
+          onChoose={(kind) => setImportKind(kind)}
+        />
+      </div>
       {message && (
         <div className="library-message" role="status">
           {message}
         </div>
       )}
+      <SemesterPack
+        locked={dirty}
+        documents={docs}
+        initiallyOpen={params.get("pack") === "semester6"}
+        initialSubject={params.get("packSubject") || "all"}
+        onAdded={(doc) => {
+          load();
+          setQuery("");
+          setSemesterFilter("all");
+          setCourseFilter("all");
+          setKindFilter("all");
+          setParams({ source: doc.id });
+        }}
+      />
+      <details className="learner-details semester-browser">
+        <summary>
+          <FileText /> Browse semesters{" "}
+          <small>
+            {CURRICULA.find((c) => c.id === curriculumFilter)?.name}
+          </small>
+        </summary>
+        <section
+          className="semester-library"
+          aria-label="Semester study library"
+        >
+          <div className="semester-library-head">
+            <GlassSelect
+              aria-label="Library curriculum"
+              value={curriculumFilter}
+              onChange={(e) => chooseCurriculum(e.target.value)}
+            >
+              {CURRICULA.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </GlassSelect>
+            <a
+              className="flow-link"
+              href={CURRICULA.find((c) => c.id === curriculumFilter).url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <ExternalLink /> Syllabus
+            </a>
+            <button
+              type="button"
+              className="flow-control"
+              data-hover-activate="false"
+              disabled={dirty || !filtered.length}
+              onClick={() => setPractice("all")}
+            >
+              <FileText /> Practice set
+            </button>
+          </div>
+          <nav className="semester-chips" aria-label="Choose semester">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+              <button
+                key={n}
+                type="button"
+                aria-pressed={semesterFilter === String(n)}
+                data-hover-activate="false"
+                onClick={() => {
+                  setSemesterFilter(
+                    semesterFilter === String(n) ? "all" : String(n),
+                  );
+                  setCourseFilter("all");
+                }}
+              >
+                <b>S{n}</b>
+                <small>
+                  {
+                    docs.filter(
+                      (d) =>
+                        curriculumOf(d) === curriculumFilter &&
+                        Number(d.semester) === n,
+                    ).length
+                  }{" "}
+                  materials
+                </small>
+              </button>
+            ))}
+          </nav>
+        </section>
+      </details>
       <section className="library-toolbar">
         <label className="library-search">
           <Search />
@@ -493,7 +686,10 @@ export default function Documents() {
         <GlassSelect
           aria-label="Filter semester"
           value={semesterFilter}
-          onChange={(e) => setSemesterFilter(e.target.value)}
+          onChange={(e) => {
+            setSemesterFilter(e.target.value);
+            setCourseFilter("all");
+          }}
         >
           <option value="all">All semesters</option>
           {Object.keys(courses).map((s) => (
@@ -502,22 +698,112 @@ export default function Documents() {
             </option>
           ))}
         </GlassSelect>
+        <QuickMenu
+          className="material-filter-menu"
+          Icon={SlidersHorizontal}
+          label={`Filters${courseFilter !== "all" || kindFilter !== "all" ? " · active" : ""}`}
+        >
+          <label>
+            Subject
+            <GlassSelect
+              aria-label="Filter subject"
+              value={courseFilter}
+              onChange={(e) => setCourseFilter(e.target.value)}
+            >
+              <option value="all">All subjects</option>
+              {[
+                ...new Set([
+                  ...(semesterFilter === "all"
+                    ? Object.values(COURSE_STRUCTURES[curriculumFilter]).flat()
+                    : COURSE_STRUCTURES[curriculumFilter][semesterFilter]),
+                  ...docs
+                    .filter(
+                      (d) =>
+                        curriculumOf(d) === curriculumFilter &&
+                        (semesterFilter === "all" ||
+                          String(d.semester) === semesterFilter),
+                    )
+                    .map((d) => d.course)
+                    .filter(Boolean),
+                ]),
+              ].map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </GlassSelect>
+          </label>
+          <label>
+            Material type
+            <GlassSelect
+              aria-label="Filter material kind"
+              value={kindFilter}
+              onChange={(e) => setKindFilter(e.target.value)}
+            >
+              <option value="all">All materials</option>
+              {MATERIAL_KINDS.map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </GlassSelect>
+          </label>
+          <label>
+            Sort by
+            <GlassSelect
+              aria-label="Sort materials"
+              value={sortOrder}
+              onChange={(e) => setSortOrder(e.target.value)}
+            >
+              <option value="recent">Recently updated</option>
+              <option value="title">Title A–Z</option>
+              <option value="semester">Semester & subject</option>
+            </GlassSelect>
+          </label>
+          <button
+            type="button"
+            className="flow-control"
+            onClick={() => {
+              setCourseFilter("all");
+              setKindFilter("all");
+              setSortOrder("recent");
+            }}
+          >
+            Reset filters
+          </button>
+        </QuickMenu>
         <span className="study-muted">
           {filtered.length} source{filtered.length === 1 ? "" : "s"} · local
         </span>
       </section>
+      {(semesterFilter !== "all" ||
+        courseFilter !== "all" ||
+        kindFilter !== "all") && (
+        <small className="library-import-hint">
+          Filters only change this view. Set a material’s course in
+          Organization.
+        </small>
+      )}
+      {filtered.length > 0 && (
+        <details className="learner-details library-reading-queue">
+          <summary>
+            <BookOpen /> Reading queue & checkpoints
+          </summary>
+          <ReadingNext documents={filtered} />
+        </details>
+      )}
       <section className="library-layout">
         <div className="document-list">
           {!filtered.length && (
             <div className="empty-library">
               <FileText />
               <b>
-                {docs.length ? "No matching sources" : "Your source library"}
+                {docs.length
+                  ? "No matching sources"
+                  : "Add your first material"}
               </b>
               <p>
                 {docs.length
                   ? "Try another search or semester."
-                  : "Import a source, review its text, then take it into Chat, Notes, Podcast, or Quiz."}
+                  : "Upload a document, check its text, then save."}
               </p>
               {!docs.length && (
                 <button
@@ -550,9 +836,18 @@ export default function Documents() {
                 <span>
                   <strong>{doc.title}</strong>
                   <small>
-                    {doc.course || "General study"} · S{doc.semester || 1}
+                    {doc.course || "General study"} · S{doc.semester || 1} ·{" "}
+                    {materialLabel(doc.materialKind)}
                   </small>
-                  <small>
+                  <small className="material-reading-state">
+                    {
+                      STATE_LABELS[
+                        progressFor(reading.records, reading.id, doc.id).status
+                      ]
+                    }
+                    {doc.examYear ? ` · ${doc.examYear}` : ""}
+                  </small>
+                  <small className="material-word-count">
                     {doc.text?.trim()
                       ? `${doc.text.trim().split(/\s+/).length} words`
                       : "Needs source text"}
@@ -580,7 +875,7 @@ export default function Documents() {
               <p>
                 {sourceId
                   ? "It may have been removed from this browser. Choose another source."
-                  : "Choose a source on the left to see its original and prepare the text for AI."}
+                  : "Select a material to read, review questions or start practice."}
               </p>
               <Link className="flow-link" to={back}>
                 <Bot />
@@ -634,23 +929,34 @@ export default function Documents() {
                 </div>
               </div>
               <details className="source-preview">
+                {packFileUrl(selected.catalogFileUrl) && (
+                  <p className="study-muted">
+                    Prepared original · use “Original” above to open the file.
+                    It is not downloaded until requested.{" "}
+                    {selected.extraction?.selectedPageRange &&
+                      `This text covers source units ${selected.extraction.selectedPageRange.join("–")}.`}
+                  </p>
+                )}
                 <summary data-hover-activate="true">
                   <FileText />
                   Original preview
                 </summary>
-                {selected.file && selected.mime?.startsWith("image/") ? (
+                {selected.file instanceof Blob &&
+                selected.mime?.startsWith("image/") ? (
                   <img
                     className="source-image"
                     src={sourceUrl}
                     alt={selected.title}
                   />
-                ) : selected.file && selected.mime?.includes("pdf") ? (
+                ) : selected.file instanceof Blob &&
+                  selected.mime?.includes("pdf") ? (
                   <iframe
                     className="pdf-frame"
                     src={sourceUrl}
                     title={`Original ${selected.title}`}
                   />
-                ) : selected.file && selected.mime?.startsWith("audio/") ? (
+                ) : selected.file instanceof Blob &&
+                  selected.mime?.startsWith("audio/") ? (
                   <audio
                     controls
                     src={sourceUrl}
@@ -683,6 +989,63 @@ export default function Documents() {
                         onChange={(e) => edit("title", e.target.value)}
                       />
                     </label>
+                    <label className="field full">
+                      Curriculum
+                      <GlassSelect
+                        aria-label="Source curriculum"
+                        value={draft.curriculumId}
+                        onChange={(e) => {
+                          edit("curriculumId", e.target.value);
+                          edit("syllabusUnitId", "");
+                          edit("course", "General study");
+                        }}
+                      >
+                        {CURRICULA.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name}
+                          </option>
+                        ))}
+                      </GlassSelect>
+                    </label>
+                    <label className="field">
+                      Material type
+                      <GlassSelect
+                        aria-label="Source material kind"
+                        value={draft.materialKind}
+                        onChange={(e) => edit("materialKind", e.target.value)}
+                      >
+                        {MATERIAL_KINDS.map(([v, l]) => (
+                          <option key={v} value={v}>
+                            {l}
+                          </option>
+                        ))}
+                      </GlassSelect>
+                    </label>
+                    <label className="field">
+                      Paper year
+                      <input
+                        aria-label="Source paper year"
+                        maxLength={20}
+                        placeholder="e.g. 2081 BS / 2024 AD"
+                        value={draft.examYear}
+                        onChange={(e) => edit("examYear", e.target.value)}
+                      />
+                    </label>
+                    <label className="field">
+                      Custom subject / elective
+                      <input
+                        aria-label="Custom source subject"
+                        maxLength={180}
+                        placeholder="Optional subject name"
+                        value={
+                          draft.course === "General study" ? "" : draft.course
+                        }
+                        onChange={(e) => (
+                          edit("course", e.target.value || "General study"),
+                          edit("syllabusUnitId", "")
+                        )}
+                      />
+                    </label>
                     <label className="field">
                       Program
                       <input value="BCA" disabled />
@@ -695,6 +1058,7 @@ export default function Documents() {
                         value={draft.semester}
                         onChange={(e) => {
                           edit("semester", Number(e.target.value));
+                          edit("syllabusUnitId", "");
                           edit("course", "General study");
                         }}
                       >
@@ -711,12 +1075,17 @@ export default function Documents() {
                         aria-label="Source course"
                         disabled={busy}
                         value={draft.course}
-                        onChange={(e) => edit("course", e.target.value)}
+                        onChange={(e) => {
+                          edit("course", e.target.value);
+                          edit("syllabusUnitId", "");
+                        }}
                       >
                         {[
                           ...new Set([
                             "General study",
-                            ...(courses[draft.semester] || []),
+                            ...(COURSE_STRUCTURES[
+                              draft.curriculumId || "tu-2018"
+                            ][draft.semester] || []),
                             draft.course,
                           ]),
                         ].map((c) => (
@@ -724,6 +1093,26 @@ export default function Documents() {
                         ))}
                       </GlassSelect>
                     </label>
+                    {isDBMS(draft) &&
+                      unitsFor(draft.curriculumId).length > 0 && (
+                        <label className="field full">
+                          Syllabus unit
+                          <GlassSelect
+                            aria-label="Source syllabus unit"
+                            value={draft.syllabusUnitId || ""}
+                            onChange={(e) =>
+                              edit("syllabusUnitId", e.target.value)
+                            }
+                          >
+                            <option value="">Unmapped / whole subject</option>
+                            {unitsFor(draft.curriculumId).map((u) => (
+                              <option key={u.id} value={u.id}>
+                                Unit {u.number} · {u.name}
+                              </option>
+                            ))}
+                          </GlassSelect>
+                        </label>
+                      )}
                     <label className="field full">
                       Unit
                       <input
@@ -736,6 +1125,55 @@ export default function Documents() {
                   </div>
                 )}
               </details>
+              {selected.extraction && (
+                <details className="core-note">
+                  <summary>
+                    Saved extraction report · {selected.extraction.pageCount}{" "}
+                    pages
+                  </summary>
+                  {selected.extraction.warnings.map((w, i) => (
+                    <p key={i}>{w}</p>
+                  ))}
+                  {selected.extraction.textEdited && (
+                    <p>
+                      Source text was edited after extraction. Verify page
+                      references against the original.
+                    </p>
+                  )}
+                  {selected.extraction.pages.map((p) => (
+                    <details key={p.page}>
+                      <summary>
+                        Page {p.page} · {p.method} · {p.characters} characters
+                      </summary>
+                      <pre
+                        style={{
+                          whiteSpace: "pre-wrap",
+                          overflowWrap: "anywhere",
+                        }}
+                      >
+                        {p.text || "No readable text recovered."}
+                      </pre>
+                    </details>
+                  ))}
+                </details>
+              )}
+              <ReadingProgress
+                key={`reading:${selected.id}`}
+                document={selected}
+                onPractice={() => setPractice(selected.id)}
+              />
+              {dirty ? (
+                <p className="study-muted">
+                  Save source changes before editing linked questions.
+                </p>
+              ) : (
+                <SourceQuestions
+                  key={`questions:${selected.id}`}
+                  document={selected}
+                  onChanged={load}
+                  onPractice={() => setPractice(selected.id)}
+                />
+              )}
               <div className="ocr-editor">
                 <div>
                   <strong>Source text</strong>
@@ -778,6 +1216,10 @@ export default function Documents() {
                           semester: selected.semester ?? 1,
                           course: selected.course || "General study",
                           unit: selected.unit || "",
+                          curriculumId: curriculumOf(selected),
+                          materialKind: selected.materialKind || "reference",
+                          examYear: selected.examYear || "",
+                          syllabusUnitId: selected.syllabusUnitId || "",
                         })
                       }
                     >
@@ -793,6 +1235,17 @@ export default function Documents() {
           )}
         </aside>
       </section>
+      {practice && (
+        <LibraryPractice
+          documents={
+            practice === "all"
+              ? filtered
+              : docs.filter((d) => curriculumOf(d) === curriculumOf(selected))
+          }
+          initialId={practice === "all" ? null : practice}
+          onClose={() => setPractice(null)}
+        />
+      )}
       {importKind === "drive" ? (
         <DriveImport onClose={closeImport} onAdded={added} />
       ) : (

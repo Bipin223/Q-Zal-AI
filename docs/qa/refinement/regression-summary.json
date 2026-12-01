@@ -1,0 +1,9 @@
+{
+  "localDeterministicChecks": 167,
+  "mockedProviderRoutingChecks": 34,
+  "interfaceChecks": 44,
+  "additionalUIAndMockedConnectionChecks": 16,
+  "liveProviderCalls": 0,
+  "build": "passed, existing chunk-size warning",
+  "scope": "Actual Chromium UI; 2 mocked Gemini/Groq connection requests; no server keys configured"
+}

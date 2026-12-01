@@ -1,0 +1,169 @@
+:root {
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-soft: cubic-bezier(0.22, 0.8, 0.25, 1);
+}
+body .btn,
+body .text-button,
+body .flow-control,
+body .flow-link {
+  transition:
+    background-color 260ms var(--motion-soft),
+    color 220ms ease,
+    box-shadow 280ms ease,
+    transform 260ms var(--motion-ease);
+}
+.study-import-dialog {
+  animation: import-dialog-enter 300ms var(--motion-ease) both;
+}
+.study-import-kinds button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 12px;
+  transition:
+    background-color 260ms ease,
+    color 220ms ease,
+    box-shadow 280ms ease,
+    transform 280ms var(--motion-ease);
+}
+.study-import-kinds button svg {
+  transition: transform 300ms var(--motion-soft);
+}
+.study-import-kinds button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 40% -40% -80%;
+  background: color-mix(in srgb, var(--primary) 9%, transparent);
+  border-radius: 46% 54% 43% 57%;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(65%) rotate(-10deg);
+}
+.study-import-kinds button:is(:hover, :focus-visible):not(:disabled)::before {
+  animation: settings-wave 760ms var(--motion-soft) both;
+}
+.study-import-kinds button:is(:hover, :focus-visible):not(:disabled) {
+  background: color-mix(in srgb, var(--primary) 6%, var(--surface-2));
+  color: var(--primary);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--primary) 8%, transparent);
+}
+.study-import-kinds button:hover:not(:disabled) svg {
+  transform: translateY(-1px) rotate(-5deg) scale(1.07);
+}
+.study-import-body {
+  animation: import-body-enter 280ms var(--motion-ease) both;
+  min-width: 0;
+}
+@keyframes import-body-enter {
+  from {
+    opacity: 0.45;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes import-dialog-enter {
+  from {
+    opacity: 0;
+    transform: translateY(7px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.youtube-audio-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 4px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.youtube-audio-choice svg {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+.youtube-audio-hint {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.75;
+  margin: 0 0 12px;
+  max-width: 620px;
+}
+.recorder-wave {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 42px;
+  height: 34px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.recorder-wave i {
+  display: block;
+  width: 3px;
+  height: 17px;
+  background: var(--muted);
+  border-radius: 3px;
+  transform: scaleY(0.35);
+  margin: 0;
+  transition:
+    background 260ms,
+    transform 260ms;
+}
+.study-recorder.is-recording .recorder-wave i {
+  background: var(--primary);
+  animation: recorder-breathe 900ms ease-in-out infinite alternate;
+}
+.study-recorder > span > i {
+  animation: record-dot-pulse 1200ms ease-in-out infinite;
+}
+@keyframes recorder-breathe {
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes record-dot-pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body .btn,
+  body .text-button,
+  body .flow-control,
+  body .flow-link,
+  .study-import-dialog,
+  .study-import-body,
+  .study-import-kinds button,
+  .study-import-kinds button svg,
+  .recorder-wave i,
+  .study-recorder > span > i {
+    animation: none !important;
+    transition: none !important;
+  }
+  .study-import-kinds button::before {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+  .study-import-kinds button:hover svg {
+    transform: none !important;
+  }
+}
+body :is(input:not([type="checkbox"]):not([type="radio"]), textarea) {
+  transition:
+    background-color 260ms var(--motion-soft),
+    color 220ms ease,
+    box-shadow 280ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  body :is(input, textarea) {
+    transition: none !important;
+  }
+}

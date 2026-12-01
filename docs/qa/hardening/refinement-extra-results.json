@@ -1,0 +1,32 @@
+{
+  "passed": [
+    "Recent material sort default",
+    "Title sort works",
+    "Sorting preserves both materials",
+    "Subtitle truly wraps within 390px",
+    "Stat labels readable at 390px",
+    "Subtitle truly wraps within 320px",
+    "Stat labels readable at 320px",
+    "Screen-reader-only hint not painted",
+    "Learning chart retained in disclosure",
+    "Step badge visible contrast",
+    "Dark layout fits",
+    "Gemini explicit UI selection",
+    "Groq explicit UI selection",
+    "Auto routing restored",
+    "Mock checks used both providers",
+    "No runtime errors"
+  ],
+  "errors": [],
+  "mockedProviderChecks": [
+    {
+      "provider": "gemini",
+      "model": "gemini-3.8-flash"
+    },
+    {
+      "provider": "groq",
+      "model": "openai/gpt-oss-20b"
+    }
+  ],
+  "liveProviderCalls": 0
+}

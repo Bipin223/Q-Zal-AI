@@ -1,0 +1,562 @@
+{
+  "results": [
+    {
+      "name": "Unit2",
+      "pages": 8,
+      "characters": 7258,
+      "drafts": 6,
+      "mcqDrafts": 0,
+      "questions": [
+        {
+          "stem": "Write a program to retrieve IP and MAC address.",
+          "locator": "Page 1",
+          "kind": "short",
+          "options": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "answerText": ""
+        },
+        {
+          "stem": "Write a program to check the IP address is IPV4 or IPV6.",
+          "locator": "Page 1",
+          "kind": "short",
+          "options": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "answerText": ""
+        },
+        {
+          "stem": "Write a program to check the IP address is IPV4 or IPV6 where their accepts user input",
+          "locator": "Page 2",
+          "kind": "short",
+          "options": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "answerText": ""
+        },
+        {
+          "stem": "How do you perform the Testing Reachability.",
+          "locator": "Page 3",
+          "kind": "short",
+          "options": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "answerText": ""
+        },
+        {
+          "stem": "What is Traceroute? Write down the working principle. Explain the Trace Route program sample code.",
+          "locator": "Page 4",
+          "kind": "short",
+          "options": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "answerText": ""
+        },
+        {
+          "stem": "Describe how the SpamCheck program can be implemented using Java networking classes. What methods would be used to perform reverse DNS lookups and verify blacklisted IPs?",
+          "locator": "Page 6",
+          "kind": "short",
+          "options": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "answerText": ""
+        }
+      ]
+    },
+    {
+      "name": "Advance",
+      "pages": 30,
+      "characters": 47707,
+      "drafts": 36,
+      "mcqDrafts": 20,
+      "questions": [
+        {
+          "stem": "What is the main purpose of the Event Dispatch Thread (EDT) in Swing?",
+          "locator": "Page 1",
+          "kind": "mcq",
+          "options": [
+            "To perform database operations",
+            "To create operating-system threads",
+            "To process GUI events and update Swing components",
+            "To compile Swing programs"
+          ],
+          "answerText": "The EDT processes GUI events and updates Swing components."
+        },
+        {
+          "stem": "Which class is commonly used as the top-level window for a Swing application?",
+          "locator": "Page 1",
+          "kind": "mcq",
+          "options": [
+            "JPanel",
+            "JFrame",
+            "JLabel",
+            "Jcomponent"
+          ],
+          "answerText": "JFrame is a top-level Swing application window."
+        },
+        {
+          "stem": "Which method of Graphics2D is used to draw a filled rectangle?",
+          "locator": "Page 1",
+          "kind": "mcq",
+          "options": [
+            "drawRect()",
+            "fillRect()",
+            "paintRect()",
+            "createRect()"
+          ],
+          "answerText": "fillRect() draws a filled rectangle; drawRect() draws only its outline."
+        },
+        {
+          "stem": "Which Swing component is most appropriate when a user must select exactly one option from several visible choices?",
+          "locator": "Page 2",
+          "kind": "mcq",
+          "options": [
+            "JCheckBox",
+            "JRadioButton",
+            "JTextArea",
+            "Jlist"
+          ],
+          "answerText": "Put JRadioButton components in a ButtonGroup so exactly one can be selected."
+        },
+        {
+          "stem": "Which layout manager arranges components from left to right and then moves to the next row when necessary?",
+          "locator": "Page 2",
+          "kind": "mcq",
+          "options": [
+            "BorderLayout",
+            "GridLayout",
+            "FlowLayout",
+            "CardLayout"
+          ],
+          "answerText": "FlowLayout places controls left to right and wraps when space runs out."
+        },
+        {
+          "stem": "Which Swing component is designed to display a single line of editable text?",
+          "locator": "Page 2",
+          "kind": "mcq",
+          "options": [
+            "JLabel",
+            "JTextField",
+            "JTextArea",
+            "JpasswordField"
+          ],
+          "answerText": "JTextField is the standard single-line editable text component."
+        },
+        {
+          "stem": "Which listener interface is normally used to handle a button click in Swing?",
+          "locator": "Page 2",
+          "kind": "mcq",
+          "options": [
+            "MouseListener",
+            "KeyListener",
+            "ActionListener",
+            "WindowListener"
+          ],
+          "answerText": "ActionListener handles action events such as button clicks."
+        },
+        {
+          "stem": "Which Graphics2D method is used to draw an ellipse or circle?",
+          "locator": "Page 3",
+          "kind": "mcq",
+          "options": [
+            "drawOval()",
+            "drawEllipse()",
+            "paintOval()",
+            "ellipse()"
+          ],
+          "answerText": "drawOval() draws an ellipse; equal width and height produce a circle."
+        },
+        {
+          "stem": "Which Swing component is suitable for displaying a drop-down list of choices?",
+          "locator": "Page 3",
+          "kind": "mcq",
+          "options": [
+            "JComboBox",
+            "JSlider",
+            "JTree",
+            "Jtable"
+          ],
+          "answerText": "JComboBox provides a drop-down list."
+        },
+        {
+          "stem": "What is the principal benefit of using a layout manager?",
+          "locator": "Page 3",
+          "kind": "mcq",
+          "options": [
+            "It automatically compiles Java code",
+            "It positions and sizes components according to a layout policy",
+            "It replaces event listeners",
+            "It converts AWT components into Swing components"
+          ],
+          "answerText": "A layout manager positions and sizes components according to its rules."
+        },
+        {
+          "stem": "Which class is used to group components so that they can be arranged and displayed as a single unit in a Swing interface?",
+          "locator": "Page 3",
+          "kind": "mcq",
+          "options": [
+            "JFrame",
+            "JPanel",
+            "JButton",
+            "JtextField"
+          ],
+          "answerText": "JPanel groups components so a separate layout can be applied to them."
+        },
+        {
+          "stem": "Which method is used to register an ActionListener with a JButton?",
+          "locator": "Page 4",
+          "kind": "mcq",
+          "options": [
+            "addListener()",
+            "setAction()",
+            "addActionListener()",
+            "registerEvent()"
+          ],
+          "answerText": "addActionListener() registers a listener with the button."
+        },
+        {
+          "stem": "Which class is used to represent a font used for drawing text in Java graphics?",
+          "locator": "Page 4",
+          "kind": "mcq",
+          "options": [
+            "Font",
+            "TextStyle",
+            "GraphicsFont",
+            "FontStyle"
+          ],
+          "answerText": "Font represents the name, style and size of a font."
+        },
+        {
+          "stem": "Which Swing component is appropriate for entering multiple lines of text?",
+          "locator": "Page 4",
+          "kind": "mcq",
+          "options": [
+            "JTextField",
+            "JLabel",
+            "JTextArea",
+            "JformattedTextField"
+          ],
+          "answerText": "JTextArea is used for multi-line text."
+        },
+        {
+          "stem": "Which layout manager divides a container into five regions: North, South, East, West and Center?",
+          "locator": "Page 4",
+          "kind": "mcq",
+          "options": [
+            "GridLayout",
+            "FlowLayout",
+            "CardLayout",
+            "BorderLayout"
+          ],
+          "answerText": "BorderLayout divides a container into five named regions."
+        },
+        {
+          "stem": "What does the EventQueue.invokeLater method ensure?",
+          "locator": "Page 5",
+          "kind": "mcq",
+          "options": [
+            "That a Runnable is executed immediately",
+            "That a Runnable is executed on the event dispatch thread",
+            "That a Runnable is executed in a new thread",
+            "That a Runnable is executed with high priority"
+          ],
+          "answerText": "invokeLater() schedules the Runnable on the Event Dispatch Thread."
+        },
+        {
+          "stem": "What is the role of adapter classes in Swing event handling?",
+          "locator": "Page 5",
+          "kind": "mcq",
+          "options": [
+            "They provide default implementations of event listener interfaces",
+            "They manage the layout of components",
+            "They handle graphics rendering",
+            "They extend the functionality of basic components"
+          ],
+          "answerText": "Adapter classes provide empty implementations of event-listener methods."
+        },
+        {
+          "stem": "How can you add a horizontal and vertical scroll bar to a JTextArea?",
+          "locator": "Page 5",
+          "kind": "mcq",
+          "options": [
+            "By placing the JTextArea inside a JScrollPane",
+            "By using the setScrollbars method",
+            "By setting the autoScroll property to true",
+            "By calling addScrollbars()"
+          ],
+          "answerText": "JScrollPane supplies horizontal and vertical scrolling as needed."
+        },
+        {
+          "stem": "A user clicks a button in your GUI application. What happens next in the event handling process?",
+          "locator": "Page 5",
+          "kind": "mcq",
+          "options": [
+            "The program immediately executes the button's action.",
+            "An event object is created and sent to the appropriate listener.",
+            "The application window is refreshed.",
+            "The button's color changes to indicate it's been pressed."
+          ],
+          "answerText": "An event object is sent to a registered listener, which then handles it."
+        },
+        {
+          "stem": "Your GUI application displays a list of files for user selection. Which Swing component offers the most functionality for this purpose?",
+          "locator": "Page 6",
+          "kind": "mcq",
+          "options": [
+            "JTextField",
+            "JList",
+            "JSpinner",
+            "JFileChooser"
+          ],
+          "answerText": "JFileChooser offers file browsing and file selection; JList is only a general-purpose list."
+        },
+        {
+          "stem": "What is the difference between JFrame and JPanel? Write a code fragment to create a JFrame with a title and make it visible. Then write a program to display an image in a Swing component.",
+          "locator": "Page 6",
+          "kind": "short",
+          "options": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "answerText": ""
+        },
+        {
+          "stem": "Explain the event handling mechanism in Swing. Differentiate event source, event object and event listener with a suitable example.",
+          "locator": "Page 7",
+          "kind": "short",
+          "options": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "answerText": ""
+        },
+        {
+          "stem": "What is a layout manager? Differentiate BorderLayout and FlowLayout. Write a program using BorderLayout to place five buttons in a frame.",
+          "locator": "Page 9",
+          "kind": "short",
+          "options": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "answerText": ""
+        },
+        {
+          "stem": "How can you change the foreground and background color of a Swing component? Write a code fragment using setForeground() and setBackground(). Also write a program to display text using a special font.",
+          "locator": "Page 10",
+          "kind": "short",
+          "options": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "answerText": ""
+        },
+        {
+          "stem": "What is an adapter class? Explain any three Swing/AWT event adapter classes and state the purpose of each.",
+          "locator": "Page 11",
+          "kind": "short",
+          "options": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "answerText": ""
+        },
+        {
+          "stem": "Differentiate FlowLayout and GridLayout. Write a program using GridLayout to arrange six buttons in 2 rows and 3 columns.",
+          "locator": "Page 12",
+          "kind": "short",
+          "options": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "answerText": ""
+        },
+        {
+          "stem": "What is the purpose of EventQueue.invokeLater() in a Swing application? Write a code fragment showing its use to create a GUI safely on the Event Dispatch Thread.",
+          "locator": "Page 13",
+          "kind": "short",
+          "options": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "answerText": ""
+        },
+        {
+          "stem": "Explain the difference between an event listener interface and an adapter class. Give a suitable example showing the use of an adapter class for mouse events.",
+          "locator": "Page 14",
+          "kind": "short",
+          "options": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "answerText": ""
+        },
+        {
+          "stem": "What is absolute positioning? State two limitations of using absolute positioning and write a program that uses setLayout(null) and setBounds() to position two components.",
+          "locator": "Page 15",
+          "kind": "short",
+          "options": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "answerText": ""
+        },
+        {
+          "stem": "How can you position the JFrame in the center of screen write code fragment to support your answer. Write a program to demonstrate the drawing of line, rectangles and ellipses using graphics 2d library.",
+          "locator": "Page 16",
+          "kind": "short",
+          "options": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "answerText": ""
+        },
+        {
+          "stem": "Differentiate Event Adapter and Event Listener interface. List and briefly explain the different Event Adapter class.",
+          "locator": "Page 18",
+          "kind": "short",
+          "options": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "answerText": ""
+        },
+        {
+          "stem": "Describe the difference between absolute positioning and layout managers in Java GUI programming. Implement a program using GridLayout to arrange components in a grid of fixed size(2x3).",
+          "locator": "Page 19",
+          "kind": "short",
+          "options": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "answerText": ""
+        },
+        {
+          "stem": "Differentiate AWT and Swing. Develop a Swing GUI application that accepts a student's marks in three subjects and, on pressing the Calculate button, displays the total and average marks.",
+          "locator": "Page 20",
+          "kind": "short",
+          "options": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "answerText": ""
+        },
+        {
+          "stem": "Explain the basic idea of the Swing MVC design pattern. Develop a GUI application using Swing components that accepts a principal, rate and time and calculates simple interest when the Compute button is pressed.",
+          "locator": "Page 22",
+          "kind": "short",
+          "options": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "answerText": ""
+        },
+        {
+          "stem": "Explain the important features of Swing and its advantages over AWT. Develop a GUI application that accepts two numbers and provides Add, Subtract, Multiply and Divide operations through Swing buttons, displaying the result in the interface.",
+          "locator": "Page 25",
+          "kind": "short",
+          "options": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "answerText": ""
+        },
+        {
+          "stem": "Differentiate AWT and Swing. Develop a GUI application that computes simple interest payments. Upon pressing the Compute button, the application should calculate simple interest (SI).",
+          "locator": "Page 27",
+          "kind": "short",
+          "options": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "answerText": ""
+        }
+      ]
+    },
+    {
+      "name": "NPAssign",
+      "pages": 1,
+      "characters": 325,
+      "drafts": 2,
+      "mcqDrafts": 0,
+      "questions": [
+        {
+          "stem": "Explain about Network Programming Features and scope. Also explain the strength and weakness of java programming as a network programming language.",
+          "locator": "Page 1",
+          "kind": "short",
+          "options": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "answerText": ""
+        },
+        {
+          "stem": "Define Client Server model. Explain design considerations for the client server application.",
+          "locator": "Page 1",
+          "kind": "short",
+          "options": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "answerText": ""
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "providerCalls": [],
+  "passed": true
+}

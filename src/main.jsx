@@ -38,3 +38,31 @@ import "./compact-providers.css";
 import "./chat-polish.css";
 
 import "./reader-favorites.css";
+
+import "./motion-polish.css";
+
+import "./provider-chat.css";
+
+import "./beginner-guide.css";
+
+import "./academic-core.css";
+
+import "./semester-library.css";
+
+import "./study-planner.css";
+
+import "./learner-ui.css";
+
+import "./expert-demo.css";
+
+import "./refined-workspace.css";
+
+import "./technical-polish.css";
+
+import "./semester-pack.css";
+
+import "./learning-workspace.css";
+
+import "./reader-format.css";
+
+import "./compact-resources.css";

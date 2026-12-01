@@ -1,9 +1,12 @@
-import {
-  encryptBackup,
-  decryptBackup,
-  isEncryptedBackup,
-} from "./backupEncryption";
-import { portableAI } from "./portableAI";
+import { validChapter } from "./library/chapterProgress.js";
+import { packFileUrl } from "./library/semesterPack.js";
+import { DBMS_UNITS } from "./planner/syllabusMap.js";
+import { validProgress } from "./library/progress.js";
+import { validWritten } from "./library/writtenPractice.js";
+import { validSourceQuestion } from "./library/questions.js";
+import { CURRICULA, MATERIAL_KINDS } from "./library/curriculum.js";
+import { validQuestion } from "./expert/questionBank.js";
+import { isEncryptedBackup } from "./backupEncryption";
 import { zip, strToU8, strFromU8 } from "fflate";
 import { readArchive } from "./archive";
 import {
@@ -22,8 +25,20 @@ const preferences = [
   "qzal-font",
   "qzal-hover-mode",
   "qzal-sidebar-collapsed",
+  "qzal-study-path-preferences",
+  "qzal-workspace-selection",
+  "qzal-chat-provider",
+  "qzal-chat-model",
 ];
-const activity = ["qzal-assessments", "qzal-attempts", "qzal-mistakes"];
+const activity = [
+  "qzal-assessments",
+  "qzal-attempts",
+  "qzal-mistakes",
+  "qzal-question-bank",
+  "qzal-study-progress",
+  "qzal-written-practice",
+  "qzal-chapter-checkpoints",
+];
 const stores = [
   ["qzal-learning-library", "documents", true],
   ["qzal-study-sessions", "sessions", true],
@@ -83,21 +98,11 @@ const merge = (existing, incoming) => [
     [...existing, ...incoming].map((record) => [record.id, record]),
   ).values(),
 ];
-export async function createWorkspaceBackup({
-  includeKeys = false,
-  aiConfig,
-  passphrase,
-} = {}) {
-  let ai;
-  if (includeKeys) {
-    if (!passphrase || passphrase.length < 12)
-      throw new Error("Use a backup passphrase of at least 12 characters.");
-    ai = portableAI(aiConfig);
-    if (!ai.geminiKey && !ai.groqKey)
-      throw new Error(
-        "Configure a Gemini or Groq key first, or export without keys.",
-      );
-  }
+export async function createWorkspaceBackup(options = {}) {
+  if (options.includeKeys)
+    throw new Error(
+      "API keys are server-only and cannot be exported from this browser.",
+    );
   const [documents, sessions, fonts, histories, favorites] = await Promise.all(
     stores.map((store) => operate(store)),
   );
@@ -161,8 +166,7 @@ export async function createWorkspaceBackup({
       manifest.activity[key] = [];
     }
   }
-  // Keys are allowed only inside the authenticated encrypted envelope.
-  if (includeKeys) manifest.ai = ai;
+
   const metadata = strToU8(JSON.stringify(manifest));
   if (metadata.byteLength > 30 * MB)
     throw new Error(
@@ -174,18 +178,17 @@ export async function createWorkspaceBackup({
       error ? reject(error) : resolve(result),
     ),
   );
-  return includeKeys
-    ? encryptBackup(bytes, passphrase)
-    : new Blob([bytes], { type: "application/zip" });
+  return new Blob([bytes], { type: "application/zip" });
 }
-export async function inspectWorkspaceBackup(file, { passphrase } = {}) {
+export async function inspectWorkspaceBackup(file) {
   if (!file?.size || file.size > MAX + 2 * MB)
+    throw new Error("Choose a workspace ZIP up to 250 MB.");
+  if (await isEncryptedBackup(file))
     throw new Error(
-      "Choose a workspace ZIP or encrypted .qzal backup up to 250 MB.",
+      "Legacy encrypted API-key backups cannot be unlocked in server-only mode. Export a ZIP without keys from the old app first.",
     );
-  const encrypted = await isEncryptedBackup(file);
-  let archiveBytes = new Uint8Array(await file.arrayBuffer());
-  if (encrypted) archiveBytes = await decryptBackup(archiveBytes, passphrase);
+  const encrypted = false,
+    archiveBytes = new Uint8Array(await file.arrayBuffer());
   const entries = await readArchive(archiveBytes, {
     accept: (name) =>
       name === "workspace.json" || /^(?:materials|fonts)\/\d+\.bin$/.test(name),
@@ -205,21 +208,45 @@ export async function inspectWorkspaceBackup(file, { passphrase } = {}) {
     manifest.profile?.id !== "bipin-rizal"
   )
     throw new Error("Choose a supported local admin workspace backup.");
-  if (manifest.ai !== undefined && !encrypted)
+  if (manifest.ai !== undefined)
     throw new Error(
-      "API configuration is accepted only from an encrypted .qzal backup.",
+      "API-key configuration cannot be imported into the browser. Use server environment variables.",
     );
-  const aiConfig = manifest.ai !== undefined ? portableAI(manifest.ai) : null;
   const documents = records(manifest.documents, 500).map((doc) => {
     if (
-      ["source", "course", "program", "unit", "mime", "url"].some(
+      ["source", "course", "program", "unit", "mime", "url", "examYear"].some(
         (key) => doc[key] !== undefined && typeof doc[key] !== "string",
       ) ||
       (doc.semester !== undefined &&
         (!Number.isInteger(doc.semester) ||
           doc.semester < 1 ||
           doc.semester > 8)) ||
-      (doc.createdAt !== undefined && !Number.isFinite(doc.createdAt))
+      (doc.createdAt !== undefined && !Number.isFinite(doc.createdAt)) ||
+      (doc.curriculumId !== undefined &&
+        !CURRICULA.some((c) => c.id === doc.curriculumId)) ||
+      (doc.materialKind !== undefined &&
+        !MATERIAL_KINDS.some(([id]) => id === doc.materialKind)) ||
+      (doc.syllabusUnitId !== undefined &&
+        (typeof doc.syllabusUnitId !== "string" ||
+          (doc.syllabusUnitId &&
+            !DBMS_UNITS.some(
+              (u) =>
+                u.id === doc.syllabusUnitId &&
+                (doc.curriculumId || "tu-2018") === "tu-2018",
+            )))) ||
+      (doc.topicIds !== undefined &&
+        (!Array.isArray(doc.topicIds) ||
+          doc.topicIds.length > 50 ||
+          doc.topicIds.some(
+            (id) => typeof id !== "string" || id.length > 160,
+          ))) ||
+      (doc.examYear !== undefined && doc.examYear.length > 20) ||
+      (doc.questions !== undefined &&
+        (!Array.isArray(doc.questions) ||
+          doc.questions.length > 200 ||
+          doc.questions.some((q) => !validSourceQuestion(q)) ||
+          new Set(doc.questions.map((q) => q.id)).size !==
+            doc.questions.length))
     )
       throw new Error("This backup contains invalid material metadata.");
     if (
@@ -338,12 +365,60 @@ export async function inspectWorkspaceBackup(file, { passphrase } = {}) {
     keys.every(
       (key) => record[key] === undefined || typeof record[key] === "string",
     );
+  if (
+    learning["qzal-question-bank"].length > 1000 ||
+    learning["qzal-question-bank"].some((q) => !validQuestion(q))
+  )
+    throw new Error("This backup contains invalid question-bank edits.");
+  if (
+    learning["qzal-chapter-checkpoints"].some((p) => !validChapter(p)) ||
+    learning["qzal-study-progress"].length > 5000 ||
+    learning["qzal-study-progress"].some((p) => !validProgress(p)) ||
+    learning["qzal-written-practice"].length > 5000 ||
+    learning["qzal-written-practice"].some((p) => !validWritten(p))
+  )
+    throw new Error("This backup contains invalid study progress.");
+  for (const doc of documents) {
+    if (doc.catalogFileUrl !== undefined && !packFileUrl(doc.catalogFileUrl))
+      throw new Error("Invalid resource-pack original reference.");
+  }
   for (const attempt of learning["qzal-attempts"])
     if (
       !Number.isFinite(attempt.score) ||
       attempt.score < 0 ||
       attempt.score > 100 ||
-      !strings(attempt, ["title", "assessmentId"])
+      !strings(attempt, ["title", "assessmentId"]) ||
+      (attempt.learnerId !== undefined &&
+        (typeof attempt.learnerId !== "string" ||
+          attempt.learnerId.length > 200)) ||
+      (attempt.sourceResponseEvidence !== undefined &&
+        (!Array.isArray(attempt.sourceResponseEvidence) ||
+          attempt.sourceResponseEvidence.length > 50 ||
+          attempt.sourceResponseEvidence.some(
+            (e) =>
+              !e ||
+              !validId(e.documentId) ||
+              !validId(e.questionId) ||
+              typeof e.questionVersion !== "string" ||
+              e.questionVersion.length > 1000 ||
+              !Number.isInteger(e.selected) ||
+              e.selected < 0 ||
+              e.selected > 3,
+          ))) ||
+      (attempt.responseEvidence !== undefined &&
+        (!Array.isArray(attempt.responseEvidence) ||
+          attempt.responseEvidence.length > 50 ||
+          attempt.responseEvidence.some(
+            (e) =>
+              !e ||
+              !validId(e.questionId) ||
+              !validId(e.topicId) ||
+              typeof e.questionVersion !== "string" ||
+              !Number.isInteger(e.selected) ||
+              e.selected < 0 ||
+              e.selected > 3 ||
+              typeof e.correct !== "boolean",
+          )))
     )
       throw new Error("This backup contains invalid learning activity.");
   for (const mistake of learning["qzal-mistakes"])
@@ -395,11 +470,12 @@ export async function inspectWorkspaceBackup(file, { passphrase } = {}) {
     profile: adminProfile(manifest.profile),
     preferences: prefs,
     activity: learning,
-    aiConfig,
     encrypted,
   };
 }
 export async function restoreWorkspaceBackup(backup) {
+  if (backup.aiConfig || backup.ai)
+    throw new Error("Server keys cannot be restored into the browser.");
   const before = await Promise.all(stores.map((store) => operate(store)));
   const incoming = [
     backup.documents,
@@ -427,9 +503,6 @@ export async function restoreWorkspaceBackup(backup) {
       localStorage.getItem(key),
     ]),
   );
-  const aiBefore = backup.aiConfig
-    ? sessionStorage.getItem("qzal-ai-config")
-    : null;
   try {
     for (let i = 0; i < stores.length; i++)
       await operate(stores[i], combined[i]);
@@ -452,11 +525,6 @@ export async function restoreWorkspaceBackup(backup) {
     const profile = JSON.stringify(backup.profile);
     localStorage.setItem(ADMIN_PROFILE_KEY, profile);
     localStorage.setItem("qzal-user", profile);
-    if (backup.aiConfig)
-      sessionStorage.setItem(
-        "qzal-ai-config",
-        JSON.stringify(portableAI(backup.aiConfig)),
-      );
   } catch (error) {
     let rollbackFailed = false;
     for (let i = 0; i < stores.length; i++)
@@ -470,14 +538,6 @@ export async function restoreWorkspaceBackup(backup) {
         value === null
           ? localStorage.removeItem(key)
           : localStorage.setItem(key, value);
-      } catch {
-        rollbackFailed = true;
-      }
-    if (backup.aiConfig)
-      try {
-        aiBefore === null
-          ? sessionStorage.removeItem("qzal-ai-config")
-          : sessionStorage.setItem("qzal-ai-config", aiBefore);
       } catch {
         rollbackFailed = true;
       }

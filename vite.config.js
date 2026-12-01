@@ -1,35 +1,95 @@
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-import { run, AIError, errorResponse } from './server/ai.js';
-import { listModels } from './server/models.js';
-import { audioForm, transcribe, youtubeTranscript, readRequest } from './server/media.js';
+import { guardRequest } from "./server/requestGuard.js";
+import { defineConfig, loadEnv } from "vite";
+import react from "@vitejs/plugin-react";
+import { resolveChat, errorResponse, AIError } from "./server/ai.js";
+import { publicCatalog, listModels } from "./server/models.js";
+import { audioForm, transcribe, readRequest } from "./server/media.js";
+import { youtubeImport } from "./server/youtubeAudio.js";
+import { LIMITS, PROVIDERS } from "./server/chatConfig.js";
 function localAI() {
   function install(server) {
-    server.middlewares.use('/api/models',async(req,res)=>{
-      res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');
-      try{if(req.method!=='POST')throw new AIError('Method not allowed',405);let data;try{data=JSON.parse((await readRequest(req,4096)).toString())}catch(error){if(error instanceof AIError)throw error;throw new AIError('Invalid JSON request.',400,'INVALID_JSON')}res.end(JSON.stringify(await listModels(data.provider,req.headers['x-qzal-ai-key'])));}
-      catch(error){const result=errorResponse(error);res.statusCode=result.status;res.end(JSON.stringify(result.body));}
-    });
-    for (const route of ['transcribe', 'youtube']) server.middlewares.use(`/api/${route}`, async (req, res) => {
-      res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store');
-      try { if(req.method!=='POST') throw new AIError('Method not allowed',405);
-        let body;if(route==='transcribe'){body=await transcribe(await audioForm(req),req.headers['x-qzal-ai-key']);}else{let data;try{data=JSON.parse((await readRequest(req,4096)).toString())}catch(error){if(error instanceof AIError)throw error;throw new AIError('Invalid JSON request.',400,'INVALID_JSON')}body=await youtubeTranscript(data.url);}
-        res.end(JSON.stringify(body));
-      } catch(error) { const result=errorResponse(error);res.statusCode=result.status;res.end(JSON.stringify(result.body)); }
-    });
-    server.middlewares.use('/api/ai', async (req, res) => {
-      res.setHeader('Content-Type', 'application/json');
-      res.setHeader('Cache-Control', 'no-store');
-      function send(status, body) { res.statusCode = status; res.end(JSON.stringify(body)); }
-      if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return send(405, { error: 'Method not allowed', code: 'METHOD_NOT_ALLOWED' }); }
+    server.middlewares.use(async (req, res, next) => {
+      const route = req.url?.split("?")[0];
+      if (
+        !["/api/ai", "/api/models", "/api/transcribe", "/api/youtube"].includes(
+          route,
+        )
+      )
+        return next();
+      res.setHeader("Content-Type", "application/json");
+      res.setHeader("Cache-Control", "no-store");
+      const c = new AbortController();
+      res.on("close", () => {
+        if (!res.writableEnded) c.abort();
+      });
+      let release;
       try {
-        if (!(req.headers['content-type'] || '').includes('application/json')) throw new AIError('Send an application/json request.', 415, 'INVALID_CONTENT_TYPE');
-        let raw = ''; for await (const chunk of req) { raw += chunk; if (Buffer.byteLength(raw) > 1024 * 1024) throw new AIError('This request is too large. Use less study material.', 413, 'REQUEST_TOO_LARGE'); }
-        let body; try { body = JSON.parse(raw || '{}'); } catch { throw new AIError('Invalid JSON request.', 400, 'INVALID_JSON'); }
-        return send(200, { text: await run(body, req.headers['x-qzal-ai-key']) });
-      } catch (error) { const response = errorResponse(error); return send(response.status, response.body); }
+        if (route === "/api/models" && req.method === "GET") {
+          res.end(JSON.stringify(publicCatalog()));
+          return;
+        }
+        if (req.method !== "POST")
+          throw new AIError("Method not allowed", 405, "METHOD_NOT_ALLOWED");
+        if (route !== "/api/models") release = guardRequest(req);
+        let result;
+        if (route === "/api/transcribe")
+          result = await transcribe(await audioForm(req), undefined, c.signal);
+        else {
+          let body;
+          try {
+            body = JSON.parse(
+              (
+                await readRequest(
+                  req,
+                  route === "/api/ai" ? LIMITS.bodyBytes : 4096,
+                )
+              ).toString(),
+            );
+          } catch (e) {
+            if (e instanceof AIError) throw e;
+            throw new AIError("Invalid JSON request.", 400, "INVALID_JSON");
+          }
+          result =
+            route === "/api/models"
+              ? await listModels(body.provider)
+              : route === "/api/youtube"
+                ? await youtubeImport(body, undefined, c.signal)
+                : await resolveChat(body, c.signal);
+        }
+        if (!res.destroyed) res.end(JSON.stringify(result));
+      } catch (e) {
+        const r = errorResponse(e);
+        if (!res.destroyed) {
+          res.statusCode = r.status;
+          res.end(JSON.stringify(r.body));
+        }
+      } finally {
+        release?.();
+      }
     });
   }
-  return { name: 'qzal-local-ai', configureServer: install, configurePreviewServer: install };
+  return {
+    name: "qzal-local-ai",
+    configureServer: install,
+    configurePreviewServer: install,
+  };
 }
-export default defineConfig({ plugins: [react(), localAI()], server: { host: '127.0.0.1', port: 5173, strictPort: true, allowedHosts: true } });
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "");
+  for (const name of [
+    ...Object.values(PROVIDERS).map((p) => p.env),
+    "OPENROUTER_SITE_URL",
+    "YOUTUBE_AUDIO_FALLBACK",
+  ])
+    if (process.env[name] === undefined && env[name] !== undefined)
+      process.env[name] = env[name];
+  return {
+    plugins: [react(), localAI()],
+    server: {
+      host: "127.0.0.1",
+      port: 5173,
+      strictPort: true,
+      allowedHosts: true,
+    },
+  };
+});

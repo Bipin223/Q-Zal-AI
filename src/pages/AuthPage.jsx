@@ -1,3 +1,4 @@
+import { afterLoginPath } from "../lib/beginnerGuide";
 import { localAdminEnabled } from "../lib/localAdmin";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -17,13 +18,13 @@ export default function AuthPage({ mode }) {
     if (!email.includes("@")) return setError("Enter a valid email address.");
     if (password.length < 8)
       return setError("Password must contain at least 8 characters.");
-    signIn(email, name || email.split("@")[0]);
-    nav("/dashboard");
+    const learner = signIn(email, name || email.split("@")[0]);
+    nav(afterLoginPath(learner));
   }
   function adminAccess() {
     try {
-      enterLocalAdmin();
-      nav("/dashboard");
+      const learner = enterLocalAdmin();
+      nav(afterLoginPath(learner));
     } catch {
       setError(
         "Browser storage is unavailable. Allow local storage and try again.",

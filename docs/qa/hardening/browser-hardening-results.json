@@ -1,0 +1,135 @@
+{
+  "checks": 23,
+  "passed": [
+    "Document title names the active workspace",
+    "Dashboard does not request PDF, OCR or Assistant chunks",
+    "Skip link is first keyboard stop",
+    "Skip link moves focus into content",
+    "Closed mobile navigation is inert",
+    "Open sidebar uses modal semantics",
+    "Background content is inert while navigation opens",
+    "Focus enters the navigation",
+    "Tab wraps within mobile navigation",
+    "Shift Tab wraps backwards",
+    "Escape closes the sidebar",
+    "Focus returns to navigation trigger",
+    "Explicit close restores content interactivity",
+    "Desktop resize clears mobile modal state",
+    "Mobile route navigation closes sidebar",
+    "Keyboard End opens accessible choices",
+    "Keyboard selection updates question count",
+    "Home selects first count option",
+    "Escape closes dropdown without changing focus",
+    "No unexpected browser runtime errors",
+    "Failed lazy chunk offers recovery",
+    "Recovery preserves local user",
+    "Reload recovers after simulated chunk failure"
+  ],
+  "errors": [],
+  "initialAssets": [
+    {
+      "name": "index-CSFIyVtg.js",
+      "bytes": 280712,
+      "gzipBytes": 90539
+    },
+    {
+      "name": "Dashboard-C5lUPpxq.js",
+      "bytes": 6276,
+      "gzipBytes": 2409
+    },
+    {
+      "name": "ReadingProgress-CuNGNMFd.js",
+      "bytes": 5077,
+      "gzipBytes": 2037
+    },
+    {
+      "name": "GlassSelect-DRncCAt5.js",
+      "bytes": 5715,
+      "gzipBytes": 2416
+    },
+    {
+      "name": "ThemeToggle-Bin1XrhZ.js",
+      "bytes": 10468,
+      "gzipBytes": 4311
+    },
+    {
+      "name": "check-BLlgRgMe.js",
+      "bytes": 158,
+      "gzipBytes": 164
+    },
+    {
+      "name": "curriculum-C-vtWckO.js",
+      "bytes": 12346,
+      "gzipBytes": 5107
+    },
+    {
+      "name": "questionBank-D2bONE_s.js",
+      "bytes": 42969,
+      "gzipBytes": 14429
+    },
+    {
+      "name": "rotate-ccw-clock-ClS0CkRG.js",
+      "bytes": 300,
+      "gzipBytes": 242
+    },
+    {
+      "name": "arrow-right-BM6uFmS0.js",
+      "bytes": 199,
+      "gzipBytes": 184
+    },
+    {
+      "name": "studyPlan-D7IP9Fly.js",
+      "bytes": 4957,
+      "gzipBytes": 2154
+    },
+    {
+      "name": "file-text-CSGTPzzh.js",
+      "bytes": 419,
+      "gzipBytes": 274
+    },
+    {
+      "name": "plus-CipQhwAy.js",
+      "bytes": 187,
+      "gzipBytes": 173
+    },
+    {
+      "name": "AppShell-WkdbRiwQ.js",
+      "bytes": 18930,
+      "gzipBytes": 6393
+    },
+    {
+      "name": "Logo-B4WDjVGZ.js",
+      "bytes": 1512,
+      "gzipBytes": 779
+    },
+    {
+      "name": "info-CYd70Q76.js",
+      "bytes": 238,
+      "gzipBytes": 200
+    },
+    {
+      "name": "documents-DiH85f4F.js",
+      "bytes": 1242,
+      "gzipBytes": 642
+    },
+    {
+      "name": "learning-BFRuJQOZ.js",
+      "bytes": 1932,
+      "gzipBytes": 925
+    },
+    {
+      "name": "engine-B8PT1lo_.js",
+      "bytes": 5022,
+      "gzipBytes": 2140
+    },
+    {
+      "name": "plug-zap-mBTUsUyp.js",
+      "bytes": 410,
+      "gzipBytes": 275
+    }
+  ],
+  "initialJavaScriptBytes": 399069,
+  "initialGzipEquivalentBytes": 135793,
+  "chunkFailureTest": "Request deliberately aborted; recovery tested",
+  "expectedChunkErrors": []
+}

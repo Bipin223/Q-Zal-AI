@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   Files,
@@ -15,6 +15,7 @@ import {
   PanelLeftOpen,
   MousePointer2,
   X,
+  Compass,
 } from "lucide-react";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
@@ -24,12 +25,11 @@ import SidebarNav from "./SidebarNav";
 import { useAuth } from "../auth";
 import { useHoverMode } from "../lib/hoverMode";
 const nav = [
-  ["Overview", "/dashboard", LayoutDashboard],
-  ["My documents", "/documents", Files],
-  ["AI assistant", "/assistant", Bot],
-  ["Assessments", "/assessments", ClipboardCheck],
-  ["Mastery", "/mastery", Target],
-  ["Mistake notebook", "/mistakes", BookOpenCheck],
+  ["Library", "/dashboard", Files],
+  ["Study", "/assistant", Bot],
+  ["Practice", "/assessments", ClipboardCheck],
+  ["Progress", "/mastery", Target],
+  ["Revision", "/mistakes", BookOpenCheck],
   ["Settings", "/settings", Settings],
 ];
 export default function AppShell({
@@ -41,6 +41,19 @@ export default function AppShell({
   className = "",
 }) {
   const { user } = useAuth();
+  const { pathname } = useLocation();
+  const HeadingIcon =
+    {
+      "/dashboard": Files,
+      "/documents": Files,
+      "/learn": BookOpenCheck,
+      "/assistant": Bot,
+      "/assessments": ClipboardCheck,
+      "/mastery": Target,
+      "/mistakes": BookOpenCheck,
+      "/settings": Settings,
+      "/getting-started": Compass,
+    }[pathname] || BookOpenCheck;
   const [hoverEnabled, toggleHover] = useHoverMode();
   const [switchMotion, setSwitchMotion] = useState(false);
   const switchTimer = useRef(null);
@@ -54,7 +67,58 @@ export default function AppShell({
   const [collapsed, setCollapsed] = useState(
     () => localStorage.getItem("qzal-sidebar-collapsed") === "1",
   );
+  const [mobileLayout, setMobileLayout] = useState(
+    () => window.matchMedia("(max-width: 900px)").matches,
+  );
+  const sidebarRef = useRef(null),
+    mobileTrigger = useRef(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 900px)");
+    const change = () => {
+      setMobileLayout(media.matches);
+      if (!media.matches) setMobileOpen(false);
+    };
+    media.addEventListener("change", change);
+    return () => media.removeEventListener("change", change);
+  }, []);
+  useEffect(() => {
+    document.title = `${title || "Workspace"} · Q-ZAL`;
+  }, [title]);
+  useEffect(() => {
+    if (!mobileOpen || !mobileLayout) return;
+    const panel = sidebarRef.current;
+    const controls = () =>
+      [
+        ...panel.querySelectorAll(
+          'a[href],button:not([disabled]),[tabindex="0"]',
+        ),
+      ].filter((el) => el.getClientRects().length);
+    controls()[0]?.focus();
+    function keys(event) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMobileOpen(false);
+      }
+      if (event.key === "Tab") {
+        const items = controls(),
+          first = items[0],
+          last = items.at(-1);
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first?.focus();
+        }
+      }
+    }
+    panel.addEventListener("keydown", keys);
+    return () => {
+      panel.removeEventListener("keydown", keys);
+      mobileTrigger.current?.focus();
+    };
+  }, [mobileOpen, mobileLayout]);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const notificationsRef = useRef(null);
@@ -87,10 +151,39 @@ export default function AppShell({
     <div
       className={`unified-shell ${className} ${collapsed ? "sidebar-collapsed" : ""} ${mobileOpen ? "mobile-sidebar-open" : ""}`}
     >
-      <div className="shell-overlay" onClick={() => setMobileOpen(false)} />
-      <aside className="unified-sidebar">
+      <a
+        className="skip-link"
+        href="#workspace-main"
+        onClick={() => document.getElementById("workspace-main")?.focus()}
+      >
+        Skip to content
+      </a>
+      <div
+        className="shell-overlay"
+        aria-hidden="true"
+        onClick={() => setMobileOpen(false)}
+      />
+      <aside
+        ref={sidebarRef}
+        id="workspace-navigation"
+        className="unified-sidebar"
+        inert={mobileLayout && !mobileOpen}
+        role={mobileLayout && mobileOpen ? "dialog" : undefined}
+        aria-modal={mobileLayout && mobileOpen ? true : undefined}
+        aria-label="Workspace navigation"
+      >
         <div className="sidebar-brand">
           <Logo />
+          {mobileLayout && mobileOpen && (
+            <button
+              type="button"
+              className="shell-toggle sidebar-close"
+              aria-label="Close sidebar"
+              onClick={() => setMobileOpen(false)}
+            >
+              <X />
+            </button>
+          )}
         </div>
         <SidebarNav
           items={nav}
@@ -100,6 +193,14 @@ export default function AppShell({
           onNavigate={() => setMobileOpen(false)}
         />
         <div className="sidebar-bottom">
+          <Link
+            to="/getting-started"
+            title="Getting started"
+            data-hover-activate="false"
+          >
+            <Compass aria-hidden="true" />
+            <span>Getting started</span>
+          </Link>
           <button
             type="button"
             className={`hover-mode-toggle${switchMotion ? " switch-changed" : ""}`}
@@ -121,7 +222,12 @@ export default function AppShell({
           </Link>
         </div>
       </aside>
-      <main className="unified-main">
+      <main
+        className="unified-main"
+        id="workspace-main"
+        tabIndex={-1}
+        inert={mobileLayout && mobileOpen}
+      >
         <header className="unified-topbar">
           <div className="topbar-left">
             <button
@@ -132,14 +238,20 @@ export default function AppShell({
               {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
             </button>
             <button
+              ref={mobileTrigger}
               className="shell-toggle mobile-toggle"
+              aria-controls="workspace-navigation"
               onClick={() => setMobileOpen(true)}
               aria-label="Open sidebar"
               aria-expanded={mobileOpen}
             >
               <Menu />
             </button>
-            <span className="topbar-email">{user?.role === "local-admin" ? "Bipin · Local admin" : user?.email}</span>
+            <span className="topbar-email">
+              {user?.role === "local-admin"
+                ? "Bipin · Local admin"
+                : user?.email}
+            </span>
           </div>
           <div className="topbar-right">
             <div className="notifications-anchor" ref={notificationsRef}>
@@ -207,7 +319,10 @@ export default function AppShell({
             <div className="unified-content">
               <div className="page-heading">
                 <div>
-                  <h1>{title}</h1>
+                  <h1>
+                    <HeadingIcon aria-hidden="true" />
+                    {title}
+                  </h1>
                   {subtitle && <p>{subtitle}</p>}
                 </div>
                 {headerContent && (
@@ -223,7 +338,10 @@ export default function AppShell({
             <div className="unified-content">
               <div className="page-heading">
                 <div>
-                  <h1>{title}</h1>
+                  <h1>
+                    <HeadingIcon aria-hidden="true" />
+                    {title}
+                  </h1>
                   {subtitle && <p>{subtitle}</p>}
                 </div>
                 {headerContent && (

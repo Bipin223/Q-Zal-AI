@@ -1,348 +1,325 @@
 import GlassSelect from "../components/GlassSelect";
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { BrainCircuit, Sparkles, Trash2, ClipboardCheck } from "lucide-react";
 import AppShell from "../components/AppShell";
+import StudyQuiz from "../components/StudyQuiz";
+import QuestionBankEditor from "../components/QuestionBankEditor";
 import { listDocuments } from "../lib/documents";
 import { askAI, useAI } from "../ai";
 import {
   deleteAssessment,
   listAssessments,
   saveAssessment,
-  saveAttempt,
-  saveMistakes,
 } from "../lib/learning";
-function fallback(title, count) {
-  const bank = [
-    [
-      "What is the best first step when studying this material?",
-      [
-        "Memorize every sentence",
-        "Identify key concepts and relationships",
-        "Skip difficult sections",
-        "Only read the conclusion",
-      ],
-      1,
-      "Understanding structure improves meaningful learning.",
-    ],
-    [
-      "Which approach best checks genuine understanding?",
-      [
-        "Rereading only",
-        "Explaining the idea in your own words",
-        "Highlighting everything",
-        "Counting pages",
-      ],
-      1,
-      "Self-explanation reveals gaps in understanding.",
-    ],
-    [
-      "What should you do after an incorrect answer?",
-      [
-        "Ignore it",
-        "Record the misconception and revise it",
-        "Delete the assessment",
-        "Change the question",
-      ],
-      1,
-      "Mistake analysis supports targeted revision.",
-    ],
-    [
-      "Which evidence is strongest for mastery?",
-      [
-        "Recognition alone",
-        "Applying the concept to a new example",
-        "Time spent reading",
-        "Number of highlighted lines",
-      ],
-      1,
-      "Transfer to a new example demonstrates deeper understanding.",
-    ],
-    [
-      "Why should answers be grounded in source material?",
-      [
-        "To make answers longer",
-        "To make claims verifiable",
-        "To avoid examples",
-        "To remove reasoning",
-      ],
-      1,
-      "Grounding makes explanations traceable and trustworthy.",
-    ],
-  ];
-  return Array.from({ length: count }, (_, i) => {
-    const q = bank[i % bank.length];
-    return {
-      id: crypto.randomUUID(),
-      question: `${title}: ${q[0]}`,
-      options: q[1],
-      answer: q[2],
-      explanation: q[3],
-      topic: title,
-    };
-  });
-}
+import { parseQuestions } from "../lib/study";
+import { SUBJECTS, TOPICS } from "../lib/expert/knowledge.js";
+import { readQuestionBank } from "../lib/expert/bankStore.js";
+import { selectQuestions } from "../lib/expert/questionBank.js";
 export default function Assessments() {
-  const { config, activeKey, activeModel } = useAI();
+  const { config, ready } = useAI(),
+    [params] = useSearchParams();
+  const initialTopic = TOPICS.find((t) => t.id === params.get("topic"));
   const [docs, setDocs] = useState([]),
     [items, setItems] = useState(listAssessments()),
-    [active, setActive] = useState(null),
-    [answers, setAnswers] = useState({}),
-    [result, setResult] = useState(null),
+    [active, setActive] = useState(
+      () =>
+        listAssessments().find((a) => a.id === params.get("assessment")) ||
+        null,
+    ),
     [busy, setBusy] = useState(false),
-    [message, setMessage] = useState("");
+    [message, setMessage] = useState(""),
+    [mode, setMode] = useState("bank"),
+    [subject, setSubject] = useState(initialTopic?.subjectId || "dbms"),
+    [topic, setTopic] = useState(initialTopic?.id || ""),
+    [bank, setBank] = useState(readQuestionBank());
   useEffect(() => {
-    listDocuments().then(setDocs);
+    let alive = true;
+    listDocuments()
+      .then((x) => alive && setDocs(x))
+      .catch(() => {});
+    function refresh() {
+      setItems(listAssessments());
+      setBank(readQuestionBank());
+    }
+    window.addEventListener("qzal-learning-changed", refresh);
+    return () => {
+      alive = false;
+      window.removeEventListener("qzal-learning-changed", refresh);
+    };
   }, []);
   async function generate(e) {
     e.preventDefault();
-    const f = new FormData(e.currentTarget),
-      doc = docs.find((d) => d.id === f.get("document")),
-      count = Number(f.get("count")),
-      difficulty = f.get("difficulty");
-    if (!doc) return setMessage("Add and select study material first.");
-    if (activeKey && !activeModel)
-      return setMessage(
-        "Test your API key in Settings to fetch and select a model first.",
-      );
+    if (busy) return;
     setBusy(true);
     setMessage("");
-    let questions;
+    const f = new FormData(e.currentTarget),
+      count = Number(f.get("count")),
+      difficulty = f.get("difficulty");
     try {
-      if (activeKey && doc.text) {
-        const prompt = `Create ${count} ${difficulty} multiple-choice questions from the source below. Return ONLY valid JSON array. Each object must have question, options (exactly 4 strings), answer (zero-based integer), explanation, and topic. Source: ${doc.text.slice(0, 24000)}`;
+      let questions, source, title, origin;
+      if (mode === "bank") {
+        questions = selectQuestions(bank, {
+          subjectId: subject,
+          topicId: topic,
+          difficulty,
+          count,
+        });
+        if (!questions.length)
+          throw new Error(
+            "No active questions match. Choose Mixed difficulty or another topic.",
+          );
+        origin = "local-bank";
+        source =
+          TOPICS.find((t) => t.id === topic)?.name ||
+          SUBJECTS.find((s) => s.id === subject).name;
+        title = `${source} · Practice`;
+        if (questions.length < count)
+          setMessage(
+            `Only ${questions.length} distinct questions match. The set uses those without repeating questions.`,
+          );
+      } else {
+        if (!ready)
+          throw new Error(
+            "Source-specific AI generation needs a configured provider. Local question-bank practice remains available.",
+          );
+        const doc = docs.find((d) => d.id === f.get("document"));
+        if (!doc?.text?.trim())
+          throw new Error("Choose material with extracted text.");
         const text = await askAI({
           provider: config.provider,
-          model: activeModel,
-          key: activeKey,
-          messages: [{ role: "user", content: prompt }],
+          model: config.model,
+          messages: [
+            {
+              role: "user",
+              content: `Create exactly ${count} ${difficulty} multiple-choice questions from the source below. Return ONLY a JSON array. Each object must have question, options (exactly 4 strings), answer (zero-based integer), explanation and topic. Source: ${doc.text.slice(0, 24000)}`,
+            },
+          ],
         });
-        questions = JSON.parse(text.replace(/```json|```/g, "").trim()).map(
-          (q) => ({ ...q, id: crypto.randomUUID() }),
-        );
-      } else questions = fallback(doc.title, count);
-    } catch (err) {
-      questions = fallback(doc.title, count);
-      setMessage(
-        `AI generation failed, so Q-Zal created a local practice set: ${err.message}`,
-      );
-    }
-    const a = {
-      id: crypto.randomUUID(),
-      title: f.get("title") || `${doc.title} Practice`,
-      documentId: doc.id,
-      documentTitle: doc.title,
-      difficulty,
-      count: questions.length,
-      questions,
-      createdAt: Date.now(),
-    };
-    saveAssessment(a);
-    setItems(listAssessments());
-    setActive(a);
-    setAnswers({});
-    setResult(null);
-    setBusy(false);
-  }
-  function submit() {
-    const correct = active.questions.reduce(
-        (n, q, i) => n + (Number(answers[i]) === Number(q.answer) ? 1 : 0),
-        0,
-      ),
-      score = Math.round((correct / active.questions.length) * 100);
-    const mistakes = active.questions
-      .map((q, i) => ({ q, i }))
-      .filter(({ q, i }) => Number(answers[i]) !== Number(q.answer))
-      .map(({ q, i }) => ({
+        questions = parseQuestions(text, count);
+        source = doc.title;
+        title = `${source} Practice`;
+        origin = "ai";
+      }
+      const a = {
         id: crypto.randomUUID(),
-        assessmentId: active.id,
-        question: q.question,
-        yourAnswer: q.options[answers[i]] || "No answer",
-        correctAnswer: q.options[q.answer],
-        explanation: q.explanation,
-        topic: q.topic || active.documentTitle,
-        status: "review",
-        note: "",
+        title: f.get("title")?.trim() || title,
+        origin,
+        documentId: mode === "bank" ? `bank:${subject}` : f.get("document"),
+        documentTitle: source,
+        difficulty,
+        count: questions.length,
+        questions,
         createdAt: Date.now(),
-      }));
-    saveMistakes(mistakes);
-    saveAttempt({
-      id: crypto.randomUUID(),
-      assessmentId: active.id,
-      title: active.title,
-      score,
-      correct,
-      total: active.questions.length,
-      createdAt: Date.now(),
-    });
-    setResult({ score, correct, mistakes });
+      };
+      saveAssessment(a);
+      setItems(listAssessments());
+      setActive(a);
+    } catch (e) {
+      setMessage(e.message);
+    } finally {
+      setBusy(false);
+    }
   }
   if (active)
     return (
       <AppShell
         title={active.title}
         subtitle={`${active.difficulty} · ${active.questions.length} questions`}
-        actions={
-          <button
-            className="btn btn-outline"
-            onClick={() => {
-              setActive(null);
-              setResult(null);
-            }}
-          >
-            Exit quiz
-          </button>
-        }
       >
         <section className="quiz-shell">
-          {result ? (
-            <div className="result-card">
-              <div
-                className="score-ring"
-                style={{
-                  background: `conic-gradient(var(--primary) 0 ${result.score}%,var(--border) ${result.score}%)`,
-                }}
-              >
-                <span>{result.score}%</span>
-              </div>
-              <h2>
-                {result.score >= 80
-                  ? "Strong work"
-                  : result.score >= 60
-                    ? "Good progress"
-                    : "Revision recommended"}
-              </h2>
-              <p>
-                {result.correct} of {active.questions.length} correct.{" "}
-                {result.mistakes.length} item(s) were added to your mistake
-                notebook.
-              </p>
-              <div>
-                <button
-                  className="btn btn-primary"
-                  onClick={() => {
-                    setAnswers({});
-                    setResult(null);
-                  }}
-                >
-                  Try again
-                </button>
-                <button
-                  className="btn btn-outline"
-                  onClick={() => setActive(null)}
-                >
-                  All assessments
-                </button>
-              </div>
-            </div>
-          ) : (
-            <>
-              {active.questions.map((q, i) => (
-                <article className="quiz-question" key={q.id}>
-                  <span>Question {i + 1}</span>
-                  <h3>{q.question}</h3>
-                  <div>
-                    {q.options.map((o, j) => (
-                      <label
-                        className={answers[i] === j ? "chosen" : ""}
-                        key={j}
-                      >
-                        <input
-                          type="radio"
-                          name={`q${i}`}
-                          checked={answers[i] === j}
-                          onChange={() => setAnswers((a) => ({ ...a, [i]: j }))}
-                        />
-                        <b>{String.fromCharCode(65 + j)}</b>
-                        {o}
-                      </label>
-                    ))}
-                  </div>
-                </article>
-              ))}
-              <button
-                className="btn btn-primary submit-quiz"
-                disabled={
-                  Object.keys(answers).length !== active.questions.length
-                }
-                onClick={submit}
-              >
-                Submit assessment
-              </button>
-            </>
+          {message && (
+            <p className="form-message" role="status">
+              {message}
+            </p>
           )}
+          <StudyQuiz assessment={active} onExit={() => setActive(null)} />
         </section>
       </AppShell>
     );
   return (
-    <AppShell
-      title="Assessments"
-      subtitle="Generate, complete, and review source-grounded practice"
-    >
+    <AppShell title="Practice" subtitle="">
       <section className="assessment-grid">
         <form className="assessment-builder" onSubmit={generate}>
-          <span className="eyebrow">
-            <i className="dot" />
-            Assessment builder
-          </span>
-          <h2>Create focused practice</h2>
-          <div className="field">
-            <label>Study material</label>
-            <GlassSelect name="document" required>
-              <option value="">Choose material</option>
-              {docs.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.title}
-                </option>
-              ))}
-            </GlassSelect>
+          <h2>
+            <ClipboardCheck /> New practice
+          </h2>
+          <div
+            className="core-mode"
+            role="group"
+            aria-label="Assessment source"
+          >
+            <button
+              type="button"
+              aria-pressed={mode === "bank"}
+              data-hover-activate="false"
+              onClick={() => {
+                setMode("bank");
+                setMessage("");
+              }}
+            >
+              <BrainCircuit />
+              Question bank
+            </button>
+            <button
+              type="button"
+              aria-pressed={mode === "ai"}
+              data-hover-activate="false"
+              onClick={() => {
+                setMode("ai");
+                setMessage("");
+              }}
+            >
+              <Sparkles />
+              AI source
+            </button>
           </div>
-          <div className="field">
-            <label>Assessment title</label>
-            <input name="title" placeholder="Optional custom title" />
-          </div>
+          <details className="learner-details practice-scope">
+            <summary>
+              <BrainCircuit /> Evidence rules
+            </summary>
+            <p>
+              Bank practice works without AI. Only reviewed DBMS answers drive
+              topic recommendations; starter samples and AI quizzes are practice
+              only.
+            </p>
+          </details>
+          {mode === "bank" ? (
+            <>
+              <div className="field">
+                <label>Subject</label>
+                <GlassSelect
+                  aria-label="Practice subject"
+                  value={subject}
+                  onChange={(e) => {
+                    setSubject(e.target.value);
+                    setTopic("");
+                  }}
+                >
+                  {SUBJECTS.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+                </GlassSelect>
+              </div>
+              <div className="field">
+                <label>Topic</label>
+                <GlassSelect
+                  aria-label="Practice topic"
+                  value={topic}
+                  onChange={(e) => setTopic(e.target.value)}
+                >
+                  <option value="">All topics</option>
+                  {TOPICS.filter((t) => t.subjectId === subject).map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                    </option>
+                  ))}
+                </GlassSelect>
+              </div>
+            </>
+          ) : (
+            <div className="field">
+              <label>Study material</label>
+              <GlassSelect
+                name="document"
+                aria-label="Assessment material"
+                required
+              >
+                <option value="">Choose material</option>
+                {docs.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.title}
+                  </option>
+                ))}
+              </GlassSelect>
+            </div>
+          )}
           <div className="builder-row">
             <div className="field">
               <label>Questions</label>
-              <GlassSelect name="count" defaultValue="5">
-                <option>5</option>
-                <option>10</option>
-                <option>15</option>
+              <GlassSelect
+                name="count"
+                aria-label="Question count"
+                defaultValue="5"
+              >
+                {[5, 10, 15].map((n) => (
+                  <option key={n}>{n}</option>
+                ))}
               </GlassSelect>
             </div>
             <div className="field">
               <label>Difficulty</label>
-              <GlassSelect name="difficulty" defaultValue="Medium">
-                <option>Easy</option>
-                <option>Medium</option>
-                <option>Hard</option>
+              <GlassSelect
+                name="difficulty"
+                aria-label="Practice difficulty"
+                defaultValue="Mixed"
+              >
+                {(mode === "bank"
+                  ? ["Mixed", "Easy", "Medium", "Hard"]
+                  : ["Easy", "Medium", "Hard"]
+                ).map((d) => (
+                  <option key={d}>{d}</option>
+                ))}
               </GlassSelect>
             </div>
           </div>
-          <button className="btn btn-primary" disabled={busy}>
-            {busy ? "Generating…" : "Generate assessment"}
+          <details className="learner-details practice-title">
+            <summary>Custom title (optional)</summary>
+            <div className="field">
+              <label htmlFor="assessment-title">Assessment title</label>
+              <input
+                id="assessment-title"
+                name="title"
+                placeholder="Name this practice set"
+                maxLength={180}
+              />
+            </div>
+          </details>
+          <button type="submit" className="btn btn-primary" disabled={busy}>
+            <ClipboardCheck aria-hidden="true" />
+            {busy
+              ? "Preparing…"
+              : mode === "bank"
+                ? "Build quiz"
+                : "Generate quiz"}
           </button>
           <small>
-            {activeKey
-              ? "AI generation enabled"
-              : "Local practice mode · Add an API key for source-specific AI questions"}
+            {mode === "bank"
+              ? "No API required · samples are not validated assessment evidence."
+              : "Optional AI-generated questions; not used for expert topic diagnosis."}
           </small>
-          {message && <p className="form-message">{message}</p>}
+          {message && (
+            <p className="form-message" role="status">
+              {message}
+            </p>
+          )}
         </form>
         <div className="assessment-list">
           <div className="list-title">
-            <h2>Your assessments</h2>
+            <h2>Saved quizzes</h2>
             <span>{items.length} saved</span>
           </div>
           {items.length === 0 ? (
             <div className="empty-library">
               <b>No assessments yet</b>
-              <p>Choose material and generate your first practice set.</p>
+              <p>
+                Start from the local question bank. No upload or API key is
+                needed.
+              </p>
             </div>
           ) : (
             items.map((a) => (
               <article key={a.id}>
                 <div>
                   <span>
-                    {a.difficulty} · {a.count} questions
+                    {a.origin === "local-bank"
+                      ? "Question bank"
+                      : a.origin === "ai"
+                        ? "AI source"
+                        : "Saved practice"}{" "}
+                    · {a.difficulty} · {a.questions.length} questions
                   </span>
                   <h3>{a.title}</h3>
                   <p>
@@ -352,23 +329,23 @@ export default function Assessments() {
                 </div>
                 <div>
                   <button
+                    type="button"
                     className="btn btn-primary"
-                    onClick={() => {
-                      setActive(a);
-                      setAnswers({});
-                      setResult(null);
-                    }}
+                    onClick={() => setActive(a)}
                   >
                     Start
                   </button>
                   <button
+                    type="button"
+                    aria-label={`Delete ${a.title}`}
                     className="icon-delete"
+                    data-hover-activate="false"
                     onClick={() => {
                       deleteAssessment(a.id);
                       setItems(listAssessments());
                     }}
                   >
-                    ×
+                    <Trash2 />
                   </button>
                 </div>
               </article>
@@ -376,6 +353,7 @@ export default function Assessments() {
           )}
         </div>
       </section>
+      <QuestionBankEditor onChange={() => setBank(readQuestionBank())} />
     </AppShell>
   );
 }
