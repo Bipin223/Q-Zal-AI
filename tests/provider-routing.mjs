@@ -145,6 +145,13 @@ assert.deepEqual(calls[0].body.provider.max_price, {
   completion: 0,
 });
 assert(calls[0].body.messages[0].content.includes("Bipin"));
+// Connection-test probes keep Gemini small but give Groq reasoning models room.
+calls = [];
+await run({ provider: "groq", purpose: "connection-test" });
+assert.equal(calls[0].body.max_tokens, 1024);
+calls = [];
+await run({ provider: "gemini", purpose: "connection-test" });
+assert.equal(calls[0].body.generationConfig.maxOutputTokens, 128);
 assert.equal((await run({ provider: "gemini" })).text, "Mock answer");
 assert.equal(
   (await run({ provider: "gemini", model: "gemini-2.5-flash-lite" })).resolution

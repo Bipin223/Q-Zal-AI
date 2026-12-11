@@ -215,7 +215,11 @@ export async function callProvider({
         ];
   const outputLimit =
     purpose === "connection-test"
-      ? 128
+      ? // Groq's reasoning models spend tokens before the visible answer, so a
+        // 128-token probe can come back empty. Keep Gemini's probe small.
+        provider === "groq"
+        ? 1024
+        : 128
       : purpose === "transcription"
         ? 8192
         : 4096;
