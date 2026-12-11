@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
-import { resolveChat, errorResponse } from "../server/ai.js";
+import { resolveChat, errorResponse, callProvider } from "../server/ai.js";
 import {
   publicCatalog,
   PROVIDERS,
   PROVIDER_ORDER,
+  serverKey,
 } from "../server/chatConfig.js";
+import { listModels } from "../server/models.js";
 import { transcribe } from "../server/media.js";
+import { youtubeTranscript } from "../server/youtube.js";
 let calls = [],
   fails = {},
   passed = 0;
@@ -27,6 +30,18 @@ global.fetch = async (url, o) => {
   const body = typeof o.body === "string" ? JSON.parse(o.body) : o.body;
   calls.push({ provider, url, body, headers: o.headers });
   const s = fails[provider] || 200;
+  if (s === "null") return new Response("null", { status: 500 });
+  if (s === "nonjson")
+    return new Response("<html>nope</html>", { status: 500 });
+  if (s === "empty")
+    return new Response(
+      JSON.stringify(
+        provider === "gemini"
+          ? { candidates: [{ content: { parts: [] }, finishReason: "STOP" }] }
+          : { choices: [{ message: { content: "" } }] },
+      ),
+      { status: 200 },
+    );
   return new Response(
     JSON.stringify(
       s !== 200
@@ -198,6 +213,83 @@ assert(
   ),
 );
 passed++;
+
+// --- Hardening checks (same mocked upstream, no live calls) ---
+keys();
+fails = { groq: "null" };
+await assert.rejects(
+  () => resolveChat({ provider: "groq", messages: msg() }),
+  (e) => e.code === "PROVIDER_RESPONSE",
+);
+passed++;
+fails = { groq: "nonjson" };
+await assert.rejects(
+  () => resolveChat({ provider: "groq", messages: msg() }),
+  (e) => e.code === "PROVIDER_RESPONSE",
+);
+passed++;
+fails = {};
+assert.equal(serverKey("__proto__"), "");
+assert.equal(serverKey("constructor"), "");
+await assert.rejects(
+  () => listModels("__proto__"),
+  (e) => e.code === "INVALID_PROVIDER",
+);
+passed++;
+assert.equal((await listModels("gemini")).id, "gemini");
+passed++;
+await assert.rejects(
+  () => resolveChat({ messages: msg(), purpose: "exec" }),
+  (e) => e.code === "INVALID_PURPOSE",
+);
+passed++;
+await assert.rejects(
+  () =>
+    callProvider({
+      provider: "groq",
+      model: "openai/gpt-oss-20b",
+      messages: msg(),
+      audio: { mimeType: "audio/webm", data: "AA==" },
+    }),
+  (e) => e.code === "AUDIO_PROVIDER_REQUIRED",
+);
+passed++;
+const noExt = new FormData();
+noExt.append(
+  "file",
+  new File(["dummy-audio"], "recording", { type: "audio/webm" }),
+);
+assert.equal((await transcribe(noExt)).resolution.provider, "groq");
+passed++;
+delete process.env.GROQ_API_KEY;
+fails = { gemini: "empty" };
+const emptyForm = new FormData();
+emptyForm.append(
+  "file",
+  new File(["dummy-audio"], "clip.webm", { type: "audio/webm" }),
+);
+await assert.rejects(
+  () => transcribe(emptyForm),
+  (e) => e.code === "NO_SPEECH",
+);
+passed++;
+keys();
+fails = {};
+{
+  const controller = new AbortController();
+  controller.abort();
+  const originalFetch = global.fetch;
+  global.fetch = async (_url, options) => {
+    if (options?.signal?.aborted)
+      throw Object.assign(new Error("aborted"), { name: "AbortError" });
+    return new Response("", { status: 500 });
+  };
+  await assert.rejects(() =>
+    youtubeTranscript("https://youtu.be/abcdefghijk", controller.signal),
+  );
+  global.fetch = originalFetch;
+  passed++;
+}
 console.log(
   JSON.stringify({
     passed,

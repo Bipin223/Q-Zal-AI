@@ -54,6 +54,12 @@ export async function providerRequest(
       "PROVIDER_RESPONSE",
     );
   }
+  if (data === null || typeof data !== "object")
+    throw new AIError(
+      `${provider} returned an unexpected response. Try again later.`,
+      503,
+      "PROVIDER_RESPONSE",
+    );
   if (!response.ok) {
     // Do not expose upstream text: it may echo a credential or request content.
     const status = response.status;
@@ -198,6 +204,12 @@ export async function callProvider({
       "Images can only be sent to Gemini.",
       400,
       "IMAGE_PROVIDER_REQUIRED",
+    );
+  if (audio && provider !== "gemini")
+    throw new AIError(
+      "Audio can only be sent to Gemini.",
+      400,
+      "AUDIO_PROVIDER_REQUIRED",
     );
   const effective =
     purpose === "connection-test"
@@ -353,6 +365,8 @@ export async function resolveChat(body, signal) {
   } = body || {};
   if (provider !== "auto" && !PROVIDER_ORDER.includes(provider))
     throw new AIError("Choose a supported provider.", 400, "INVALID_PROVIDER");
+  if (purpose && !["connection-test", "transcription"].includes(purpose))
+    throw new AIError("Unsupported request purpose.", 400, "INVALID_PURPOSE");
   validateMessages(messages);
   const images = validateImages(rawImages),
     pin = model !== "auto" && model !== "" ? findModel(model) : null;

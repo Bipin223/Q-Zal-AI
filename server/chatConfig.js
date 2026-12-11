@@ -95,7 +95,9 @@ export const LIMITS = {
   manualMs: 45000,
 };
 export function serverKey(provider) {
-  return (process.env[PROVIDERS[provider]?.env] || "").trim();
+  return Object.hasOwn(PROVIDERS, provider)
+    ? (process.env[PROVIDERS[provider].env] || "").trim()
+    : "";
 }
 export function findModel(id) {
   for (const provider of PROVIDER_ORDER) {

@@ -6,18 +6,24 @@ export async function transcribe(form, _ignored, signal) {
     throw new AIError("Choose an audio recording first.");
   if (file.size > 25 * 1024 * 1024)
     throw new AIError("Audio must be under 25 MB.", 413, "FILE_TOO_LARGE");
-  const ext = file.name.split(".").pop().toLowerCase();
-  const mime = {
-    mp3: "audio/mpeg",
-    mp4: "audio/mp4",
-    mpeg: "audio/mpeg",
-    mpga: "audio/mpeg",
-    m4a: "audio/mp4",
-    wav: "audio/wav",
-    webm: "audio/webm",
-    ogg: "audio/ogg",
-    flac: "audio/flac",
-  }[ext];
+  const ext = file.name.includes(".")
+      ? file.name.split(".").pop().toLowerCase()
+      : "",
+    known = {
+      mp3: "audio/mpeg",
+      mp4: "audio/mp4",
+      mpeg: "audio/mpeg",
+      mpga: "audio/mpeg",
+      m4a: "audio/mp4",
+      wav: "audio/wav",
+      webm: "audio/webm",
+      ogg: "audio/ogg",
+      flac: "audio/flac",
+    },
+    declared = String(file.type || "").toLowerCase(),
+    mime =
+      known[ext] ||
+      (Object.values(known).includes(declared) ? declared : undefined);
   if (!mime)
     throw new AIError("Use MP3, M4A, WAV, WebM, OGG, FLAC or MP4 audio.");
   const attempted = [];
@@ -94,6 +100,12 @@ export async function transcribe(form, _ignored, signal) {
       };
     } catch (e) {
       if (signal?.aborted) throw e;
+      if (provider === "gemini" && e.code === "EMPTY_RESPONSE")
+        throw new AIError(
+          "No speech was detected. Try a clearer recording.",
+          422,
+          "NO_SPEECH",
+        );
       if (
         ![
           "QUOTA_LIMIT",

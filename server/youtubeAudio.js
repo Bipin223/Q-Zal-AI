@@ -165,7 +165,7 @@ export function createYouTubeImporter({
   return async function (body, key, signal) {
     let captionError;
     try {
-      return { ...(await captions(body?.url)), method: "captions" };
+      return { ...(await captions(body?.url, signal)), method: "captions" };
     } catch (e) {
       captionError = e;
       if (

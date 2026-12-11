@@ -19,17 +19,20 @@ function readChoice() {
 }
 // Delete prototype browser credentials without reading/transmitting their values.
 function purgeLegacyKeys() {
-  for (const store of [sessionStorage, localStorage]) {
-    for (const key of [
-      "qzal-ai-config",
-      "geminiKey",
-      "groqKey",
-      "openrouterKey",
-      "mistralKey",
-    ])
-      store.removeItem(key);
+  for (const name of ["sessionStorage", "localStorage"]) {
+    try {
+      const store = globalThis[name];
+      for (const key of [
+        "qzal-ai-config",
+        "geminiKey",
+        "groqKey",
+        "openrouterKey",
+        "mistralKey",
+        "qzal-chat-model",
+      ])
+        store.removeItem(key);
+    } catch {}
   }
-  sessionStorage.removeItem("qzal-chat-model");
 }
 export function AIProvider({ children }) {
   const [choice, setChoice] = useState(readChoice),
@@ -45,9 +48,18 @@ export function AIProvider({ children }) {
         cache: "no-store",
         signal: AbortSignal.timeout(7000),
       });
-      const data = await r.json();
-      if (!r.ok || !Array.isArray(data.providers))
-        throw new Error(data.error || "Provider status unavailable.");
+      let data;
+      try {
+        data = await r.json();
+      } catch {
+        throw new Error(
+          "The server did not return a readable status. Check the API routes are running.",
+        );
+      }
+      if (!r.ok || !data || !Array.isArray(data.providers))
+        throw new Error(
+          (data && data.error) || "Provider status unavailable.",
+        );
       setCatalog(data);
       setCatalogError("");
       return data;

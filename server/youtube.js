@@ -130,20 +130,25 @@ async function limitedText(response, max) {
   }
   return new TextDecoder().decode(Buffer.concat(chunks));
 }
-export async function youtubeTranscript(value) {
+export async function youtubeTranscript(value, signal) {
   const id = videoId(value),
-    deadline = AbortSignal.timeout(20000);
+    deadline = AbortSignal.timeout(20000),
+    wait = (ms) =>
+      signal
+        ? AbortSignal.any([signal, deadline, AbortSignal.timeout(ms)])
+        : AbortSignal.any([deadline, AbortSignal.timeout(ms)]);
   let html;
   try {
     html = await limitedText(
       await fetch(`https://www.youtube.com/watch?v=${id}`, {
-        signal: AbortSignal.any([deadline, AbortSignal.timeout(10000)]),
+        signal: wait(10000),
         headers: { "Accept-Language": "en-US,en;q=0.9" },
         redirect: "error",
       }),
       3 * 1024 * 1024,
     );
-  } catch {
+  } catch (e) {
+    if (signal?.aborted) throw e;
     throw unavailable(
       "Could not reach YouTube from this server. Try again, paste a transcript, or import a subtitle file.",
       "YOUTUBE_UNREACHABLE",
@@ -204,7 +209,7 @@ export async function youtubeTranscript(value) {
     try {
       const raw = await limitedText(
         await fetch(url, {
-          signal: AbortSignal.any([deadline, AbortSignal.timeout(8000)]),
+          signal: wait(8000),
           redirect: "error",
         }),
         2 * 1024 * 1024,
